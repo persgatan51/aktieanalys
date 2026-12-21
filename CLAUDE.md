@@ -1,0 +1,20 @@
+# Aktieanalys
+
+Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier och inte tekniker: skriv enkel svenska.
+
+## Uppbyggnad
+- Statisk PWA utan byggsteg, samma upplägg som PT-kingen: `index.html`, `app.css`, `app.js` (alla vyer), `rules.js` (nyckeltal och experternas regler), `school.js` (aktieskolan), `cloud.js` (inloggning, Supabase, offline), `sw.js`.
+- Hosting: Vercel, kopplat till `main`. `pipeline/` och `supabase/` läggs inte ut på webben (`.vercelignore`).
+- Nya filer ska in i `SHELL` i `sw.js`, och `CACHE` ska då höjas.
+- `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
+
+## Supabase
+- Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionen `aktie-ingest`.
+- `aktie_access`: konton som får använda appen (läggs till med service role). Inloggningen delas med PT-kingen, därför räcker det inte att vara inloggad.
+- `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola` och en rad per egen algoritm.
+- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`).
+
+## Daglig uppdatering
+- `.github/workflows/uppdatera.yml` kör `pipeline/run.sh` på vardagar, `check.py` jämför med förra versionen och `upload.py` skickar godkända filer till `aktie-ingest`.
+- Ändra inte gränserna i `check.py` för att få en körning godkänd.
+- `aktie-ingest` godkänner bara GitHubs OIDC-token från det här repots `main`. Byter repot namn måste `REPO` i funktionen ändras.

@@ -1,0 +1,32 @@
+name: Daglig uppdatering
+# Vardagar efter börsens stängning. GitHub räknar i UTC: 18.23 är 19.23 på vintern och 20.23 på sommaren i Sverige.
+on:
+  schedule:
+    - cron: '23 18 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: uppdatera
+jobs:
+  uppdatera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { TZ: Europe/Stockholm }
+    defaults: { run: { working-directory: pipeline } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -q yfinance curl_cffi
+      - name: Hämta gårdagens siffror
+        run: python3 upload.py get
+      - name: Hämta nya siffror
+        run: |
+          bash run.sh > run.log 2>&1 || true
+          grep -E '^(BYGGT|FEL)' run.log || { tail -40 run.log; exit 1; }
+          grep -q BYGGT run.log
+      - name: Kontrollera och spara
+        run: python3 check.py && python3 upload.py put ut

@@ -1,0 +1,101 @@
+/* Inloggning och lagring i Supabase. Laddas före app.js.
+   app.js använder window.aktieLoad(fil) för siffrorna och window.claude.use('db'|'user') för det egna. */
+(() => {
+  const sb = window.__SB__ || window.supabase.createClient(window.AKTIE.URL, window.AKTIE.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const $ = q => document.querySelector(q);
+  const must = ({ data, error }) => { if (error) throw error; return data; };
+  let uid = null, recovery = false, started = false, start;
+  const gate = new Promise(r => { start = r; });
+
+  /* Siffrorna: senaste versionen sparas i webbläsaren så att appen startar snabbt och fungerar utan nät. */
+  const DB = 'aktie-data', cacheUrl = n => location.origin + '/__data/' + n;
+  const cache = async () => { try { return await caches.open(DB); } catch { return null; } };
+  let stamps;
+  const getStamps = () => stamps ??= sb.from('aktie_data').select('name,updated_at').then(must).then(l => Object.fromEntries(l.map(x => [x.name, x.updated_at])));
+  window.aktieLoad = async n => {
+    await gate;
+    const c = await cache(), old = await c?.match(cacheUrl(n));
+    let s; try { s = (await getStamps())[n]; } catch (e) { stamps = null; if (old) return old.json(); throw e; }
+    if (old && s && old.headers.get('x-stamp') === s) return old.json();
+    try {
+      const row = must(await sb.from('aktie_data').select('data,updated_at').eq('name', n).single());
+      try { await c?.put(cacheUrl(n), new Response(JSON.stringify(row.data), { headers: { 'content-type': 'application/json', 'x-stamp': row.updated_at } })); } catch {}
+      return row.data;
+    } catch (e) { if (old) return old.json(); throw e; }
+  };
+
+  /* Det egna: portfölj, bevakning, aktiehus, skola och algoritmer. En rad per dokument. */
+  const T = () => sb.from('aktie_docs');
+  const db = {
+    collection: () => ({ get: async () => ({ docs: must(await T().select('id,data')).map(r => ({ id: r.id, data: () => r.data })), metadata: { fromCache: false } }) }),
+    doc: p => {
+      const id = p.split('/').pop();
+      return {
+        set: async data => { must(await T().upsert({ user_id: uid, id, data, updated_at: new Date().toISOString() })); },
+        delete: async () => { must(await T().delete().eq('id', id)); }
+      };
+    }
+  };
+  window.claude = { use: async n => n === 'db' ? db : n === 'user' ? { id: async () => uid } : null };
+
+  /* Inloggning */
+  const FEL = [[/invalid login/i, 'Fel e-post eller lösenord.'], [/not confirmed/i, 'Bekräfta din e-post först. Länken finns i mejlet du fick när kontot skapades.'], [/rate|too many|security purposes/i, 'För många försök. Vänta en stund och prova igen.'], [/password should|weak/i, 'Välj ett längre lösenord, minst 8 tecken.'], [/different from the old/i, 'Välj ett annat lösenord än det du hade.'], [/fetch|network/i, 'Ingen kontakt med servern. Kontrollera nätet och prova igen.']];
+  const fel = e => (FEL.find(([r]) => r.test(e?.message || '')) || [0, 'Det gick inte. Prova igen.'])[1];
+  const nav = on => { document.querySelectorAll('header nav,.find').forEach(x => { x.hidden = !on; }); };
+  function box(h) { nav(false); $('#main').innerHTML = `<section class="login">${h}</section>`; }
+  function login(msg = '') {
+    box(`<h1>Logga in</h1><p>Använd samma e-post och lösenord som i PT-kingen.</p>
+      <form id="lf"><label for="le">E-post</label><input id="le" type="email" autocomplete="username" required>
+      <label for="lp">Lösenord</label><input id="lp" type="password" autocomplete="current-password" required>
+      <button class="pri">Logga in</button></form><p id="lm" role="status"></p><p><button class="lnk" id="lg">Glömt lösenordet?</button></p>`);
+    const m = t => { $('#lm').textContent = t; }; m(msg);
+    $('#lf').onsubmit = async e => {
+      e.preventDefault(); const b = $('#lf button'); b.disabled = true; m('Loggar in …');
+      try { must(await sb.auth.signInWithPassword({ email: $('#le').value.trim(), password: $('#lp').value })); await enter(); }
+      catch (x) { if ($('#lm')) { m(fel(x)); b.disabled = false; } }
+    };
+    $('#lg').onclick = async () => {
+      const email = $('#le').value.trim(); if (!email) { m('Skriv din e-post först.'); $('#le').focus(); return; }
+      try { must(await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/' })); m('Om kontot finns kommer ett mejl med en länk.'); } catch (x) { m(fel(x)); }
+    };
+  }
+  function newPass() {
+    box(`<h1>Välj nytt lösenord</h1><p>Det nya lösenordet gäller även i PT-kingen.</p><form id="nf"><label for="np">Nytt lösenord</label><input id="np" type="password" autocomplete="new-password" minlength="8" required><button class="pri">Spara</button></form><p id="lm" role="status"></p>`);
+    $('#nf').onsubmit = async e => { e.preventDefault(); try { must(await sb.auth.updateUser({ password: $('#np').value })); recovery = false; await enter(); } catch (x) { $('#lm').textContent = fel(x); } };
+  }
+  async function enter() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (recovery) return newPass();
+    if (!session) return login();
+    uid = session.user.id;
+    let ok; try { ok = must(await sb.from('aktie_access').select('user_id')).length > 0; if (ok) localStorage.setItem('aktie-uid', uid); }
+    catch { ok = localStorage.getItem('aktie-uid') === uid; if (!ok) return login('Ingen kontakt med servern. Kontrollera nätet och prova igen.'); }
+    if (!ok) { await sb.auth.signOut({ scope: 'local' }); return login('Det här kontot har inte tillgång till Aktieanalys.'); }
+    if (started) return; started = true;
+    nav(true); $('#main').innerHTML = '<p class="load">Hämtar bolagen …</p>';
+    const f = document.createElement('p'); f.innerHTML = '<button class="lnk" id="ut">Logga ut</button>'; $('footer').append(f);
+    $('#ut').onclick = async () => {
+      if (!confirm('Vill du logga ut? Det som är sparat finns kvar till nästa gång.')) return;
+      try { await window.aktieSaved?.(); } catch {}
+      await sb.auth.signOut({ scope: 'local' });
+      Object.keys(localStorage).filter(k => k.startsWith('aktie-')).forEach(k => localStorage.removeItem(k));
+      try { await caches.delete(DB); } catch {}
+      location.href = '/';
+    };
+    if (/access_token|error=|code=/.test(location.hash + location.search)) history.replaceState(null, '', '/');
+    start();
+  }
+  sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { recovery = true; if (!started) newPass(); } });
+  window.aktieReady = gate;
+  addEventListener('DOMContentLoaded', () => enter().catch(() => login('Ingen kontakt med servern. Kontrollera nätet och prova igen.')));
+
+  /* Ny version av appen: ta över direkt, ladda om nästa gång appen öppnas från bakgrunden. */
+  if ('serviceWorker' in navigator && !window.__SB__) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    let away = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { away = Date.now(); return; }
+      if (away && Date.now() - away > 3600e3 && !document.querySelector('main input:focus,main textarea:focus')) location.reload();
+    });
+  }
+})();

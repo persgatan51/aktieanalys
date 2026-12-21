@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><title>Aktieanalys</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1217">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aktieanalys">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<link rel="stylesheet" href="app.css"></head><body>
+<header><a class="logo" href="#marknader">Aktieanalys</a>
+<nav hidden class="scroll" aria-label="Huvudmeny"><a href="#marknader">Börserna</a><a href="#hitta">Hitta aktier</a><a href="#algoritmer">Algoritmer</a><a href="#investmentbolag">Investmentbolag</a><a href="#aktiehus">Aktiehus</a><a href="#portfolj">Portfölj</a><a href="#bevakning">Bevakning</a><a href="#skola">Aktieskola</a></nav>
+<div class="find" hidden><input id="q" type="search" placeholder="Sök bolag" aria-label="Sök bolag" autocomplete="off"><div id="sug" hidden></div></div></header>
+<main id="main"><p class="load">Startar …</p></main>
+<footer><p id="foot"></p><p>Appen är ett analysverktyg, inte investeringsråd. Kontrollera alltid siffrorna mot bolagets egen rapport innan du handlar.</p></footer>
+<div id="tip" hidden></div>
+<script src="config.js"></script><script src="vendor/supabase-2.45.4.js"></script><script src="cloud.js"></script><script src="rules.js"></script><script src="school.js"></script><script src="app.js"></script></body></html>
