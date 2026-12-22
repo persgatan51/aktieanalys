@@ -10,4 +10,5 @@ wait
 python3 build.py > build.log 2>&1 || { echo FEL build; tail -5 build.log; exit 1; }
 python3 hbuild.py > hbuild.log 2>&1 || { echo FEL hbuild; tail -5 hbuild.log; }
 python3 ibuild.py > ibuild.log 2>&1 || { echo FEL ibuild; tail -5 ibuild.log; }
+node algoritmer.js || echo FEL algoritmer
 echo BYGGT

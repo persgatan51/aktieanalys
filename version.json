@@ -1,7 +1,8 @@
 {
-  "v": 5,
+  "v": 6,
   "date": "2026-12-22",
   "notes": [
-    "Kurserna uppdateras när du öppnar appen, högst en gång i kvarten"
+    "Notiser om aktierna du äger och bevakar",
+    "Målkurs på aktiesidan"
   ]
 }

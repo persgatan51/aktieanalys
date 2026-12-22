@@ -16,4 +16,6 @@ for i in 1 2; do
   if grep -q "Logga in" bilder/$N-$i.xml; then echo "inloggningen visas"; else echo "FEL: inloggningen syns inte"; fel=1; fi
   if grep -q "url_bar" bilder/$N-$i.xml; then echo "OBS: adressfält syns"; else echo "inget adressfält"; fi
 done
+echo "--- $N notiser"; adb logcat -c; timeout 120 node "$(dirname "$0")/prova-notis.mjs" || fel=1
+adb logcat -d > bilder/$N-notis.log; if grep -A12 "FATAL EXCEPTION" bilder/$N-notis.log | grep -q "Process: $P"; then echo KRASCH; grep -A8 "Process: $P" bilder/$N-notis.log | cut -c1-260; fel=1; fi
 exit $fel

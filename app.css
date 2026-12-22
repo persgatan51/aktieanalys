@@ -53,3 +53,5 @@ header{padding-top:calc(12px + env(safe-area-inset-top))}footer{padding-bottom:c
 .seg{display:flex;gap:8px;flex-wrap:wrap}.kort{border-top:1px solid var(--line);padding:4px 0 20px;max-width:640px}
 #nytt{position:sticky;top:0;z-index:8;background:var(--soft);border-bottom:1px solid var(--line)}#nytt div{max-width:1272px;margin:auto;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));display:flex;gap:12px;align-items:center;justify-content:space-between}
 #tid{margin:0;flex-basis:100%}
+.nl>label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;margin:0;font-size:1rem;color:inherit;cursor:pointer;border-top:1px solid var(--line)}.nl input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none}.nl small{display:block;color:var(--mut)}.np{display:flex;gap:12px;align-items:center;padding:0 0 12px 34px}.np label{margin:0}
+.nh{list-style:none;padding:0;margin:0}.nh li{border-top:1px solid var(--line);padding:10px 0}.nh small{display:block;color:var(--mut)}.nh p{margin:4px 0 0;white-space:pre-line}

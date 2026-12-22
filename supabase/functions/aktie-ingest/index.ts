@@ -4,7 +4,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5';
 
 const REPO = 'persgatan51/aktieanalys';
-const NAMES = new Set(['stocks', 'markets', 'meta', 'houses', 'inv', 'detail-large', 'detail-mid', 'detail-small', 'detail-fn', 'detail-ngm', 'detail-spot']);
+const NAMES = new Set(['stocks', 'markets', 'meta', 'houses', 'inv', 'detail-large', 'detail-mid', 'detail-small', 'detail-fn', 'algoritmer']);
 const JWKS = createRemoteJWKSet(new URL('https://token.actions.githubusercontent.com/.well-known/jwks'));
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const out = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
