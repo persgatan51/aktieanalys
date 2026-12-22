@@ -12,7 +12,11 @@ for i in 1 2; do
   echo "--- $N start $i"; adb shell dumpsys activity activities | grep -m2 -E "ResumedActivity|topResumed"
   adb logcat -d > bilder/$N-$i.log
   if grep -A12 "FATAL EXCEPTION" bilder/$N-$i.log | grep -q "Process: $P"; then echo "KRASCH"; grep -A8 "Process: $P" bilder/$N-$i.log | cut -c1-260; fel=1; else echo "ingen krasch"; fi
-  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > bilder/$N-$i.xml
+  # Första läsningen kan komma innan Chrome har beskrivit sidan för Android, så läs om några gånger
+  for j in 1 2 3 4 5 6; do
+    adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > bilder/$N-$i.xml
+    grep -q "Logga in" bilder/$N-$i.xml && break; sleep 4
+  done
   if grep -q "Logga in" bilder/$N-$i.xml; then echo "inloggningen visas"; else echo "FEL: inloggningen syns inte"; fel=1; fi
   if grep -q "url_bar" bilder/$N-$i.xml; then echo "OBS: adressfält syns"; else echo "inget adressfält"; fi
 done
