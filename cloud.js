@@ -1,6 +1,6 @@
 /* Inloggning och lagring i Supabase. Laddas före app.js.
    app.js använder window.aktieLoad(fil) för siffrorna och window.claude.use('db'|'user') för det egna. */
-const APP_VERSION = 4;   // samma nummer i version.json och CACHE i sw.js
+const APP_VERSION = 5;   // samma nummer i version.json och CACHE i sw.js
 (() => {
   const sb = window.__SB__ || window.supabase.createClient(window.AKTIE.URL, window.AKTIE.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const $ = q => document.querySelector(q);
@@ -12,21 +12,26 @@ const APP_VERSION = 4;   // samma nummer i version.json och CACHE i sw.js
   const DB = 'aktie-data', cacheUrl = n => location.origin + '/__data/' + n;
   const cache = async () => { try { return await caches.open(DB); } catch { return null; } };
   let stamps;
+  window.aktieAt = {};   // när varje fil sparades
   const getStamps = () => stamps ??= sb.from('aktie_data').select('name,updated_at').then(must).then(l => Object.fromEntries(l.map(x => [x.name, x.updated_at])));
   window.aktieLoad = async n => {
     await gate;
     const c = await cache(), old = await c?.match(cacheUrl(n));
+    if (old) window.aktieAt[n] = old.headers.get('x-stamp');
     let s; try { s = (await getStamps())[n]; } catch (e) { stamps = null; if (old) return old.json(); throw e; }
     if (old && s && old.headers.get('x-stamp') === s) return old.json();
     try {
       const row = must(await sb.from('aktie_data').select('data,updated_at').eq('name', n).single());
       try { await c?.put(cacheUrl(n), new Response(JSON.stringify(row.data), { headers: { 'content-type': 'application/json', 'x-stamp': row.updated_at } })); } catch {}
+      window.aktieAt[n] = row.updated_at;
       return row.data;
     } catch (e) { if (old) return old.json(); throw e; }
   };
 
   /* Aktuell kurs för en aktie, via funktionen aktie-kurs. */
   window.aktieLive = async s => must(await sb.functions.invoke('aktie-kurs', { body: { s } }));
+  /* Alla kurser. Funktionen hämtar nya högst en gång i kvarten, annars svarar den med de sparade. */
+  window.aktieKurser = async () => must(await sb.functions.invoke('aktie-kurs', { body: { alla: true } }));
 
   /* Det egna: portfölj, bevakning, aktiehus, skola och algoritmer. En rad per dokument. */
   const T = () => sb.from('aktie_docs');
@@ -45,7 +50,7 @@ const APP_VERSION = 4;   // samma nummer i version.json och CACHE i sw.js
   /* Inloggning */
   const FEL = [[/invalid login/i, 'Fel e-post eller lösenord.'], [/not confirmed/i, 'Bekräfta din e-post först. Länken finns i mejlet du fick när kontot skapades.'], [/rate|too many|security purposes/i, 'För många försök. Vänta en stund och prova igen.'], [/password should|weak/i, 'Välj ett längre lösenord, minst 8 tecken.'], [/different from the old/i, 'Välj ett annat lösenord än det du hade.'], [/fetch|network/i, 'Ingen kontakt med servern. Kontrollera nätet och prova igen.']];
   const fel = e => (FEL.find(([r]) => r.test(e?.message || '')) || [0, 'Det gick inte. Prova igen.'])[1];
-  const nav = on => { document.querySelectorAll('header nav,.find').forEach(x => { x.hidden = !on; }); };
+  const nav = on => { document.querySelectorAll('header nav,.find,#tid').forEach(x => { x.hidden = !on; }); };
   function box(h) { nav(false); $('#main').innerHTML = `<section class="login">${h}</section>`; }
   function login(msg = '') {
     box(`<h1>Logga in</h1><p>Använd samma e-post och lösenord som i PT-kingen.</p>
@@ -91,7 +96,7 @@ const APP_VERSION = 4;   // samma nummer i version.json och CACHE i sw.js
   sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { recovery = true; if (!started) newPass(); } });
   window.aktieReady = gate;
 
-  /* Uppdatering: ny version av appen (version.json) eller nya kurser (aktie_data). */
+  /* Uppdatering: ny version av appen (version.json) eller nya siffror från kvällens hämtning (aktie_data). */
   const reload = async () => { try { await window.aktieSaved?.(); const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {} location.reload(); };
   async function check() {
     const [v, s] = await Promise.all([
@@ -101,7 +106,7 @@ const APP_VERSION = 4;   // samma nummer i version.json och CACHE i sw.js
     const had = stamps ? (await stamps).meta : null;
     return { app: v.v > APP_VERSION ? v : null, data: !!had && s.updated_at !== had, at: s.updated_at };
   }
-  const news = u => u.app ? 'Det finns en ny version av appen.' : 'Det finns nya kurser.';
+  const news = u => u.app ? 'Det finns en ny version av appen.' : 'Det finns nya siffror.';
   let last = 0;
   async function autoCheck() {
     if (!started || document.hidden || Date.now() - last < 60e3) return; last = Date.now();
@@ -121,7 +126,7 @@ const APP_VERSION = 4;   // samma nummer i version.json och CACHE i sw.js
     const now = localStorage.getItem('tema') || 'auto';
     main.innerHTML = `<h1>Inställningar</h1>
       <section class="kort"><h2>Utseende</h2><div class="seg" id="tema" role="group" aria-label="Utseende">${Object.entries(TEMA).map(([k, n]) => `<button data-t="${k}" class="${k === now ? 'on' : ''}" aria-pressed="${k === now}">${n}</button>`).join('')}</div></section>
-      <section class="kort"><h2>Uppdatera appen</h2><p>Du har version ${APP_VERSION}. Kurserna hämtades ${new Date(meta.date + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' })} och uppdateras varje vardagskväll.</p>
+      <section class="kort"><h2>Uppdatera appen</h2><p>Du har version ${APP_VERSION}. Kurserna uppdateras när du öppnar appen, högst en gång i kvarten medan börsen är öppen. Bokslut och aktiehusens råd uppdateras varje vardagskväll.</p>
         <button id="sok">Sök efter uppdatering</button><p id="sokm" role="status" style="margin-top:12px"></p></section>
       <section class="kort"><h2>Konto</h2><button id="ut">Logga ut</button></section>`;
     $('#tema').onclick = e => { const b = e.target.closest('button'); if (!b) return; setTheme(b.dataset.t); $('#tema').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
@@ -129,8 +134,8 @@ const APP_VERSION = 4;   // samma nummer i version.json och CACHE i sw.js
     $('#sok').onclick = async () => {
       const b = $('#sok'), m = $('#sokm'); b.disabled = true; m.textContent = 'Söker …';
       try {
-        const u = await check(); if (!m.isConnected) return;
-        if (!u.app && !u.data) { m.textContent = 'Du har den senaste versionen och de senaste kurserna.'; b.disabled = false; return; }
+        const [u] = await Promise.all([check(), window.aktieFresh?.(true)]); if (!m.isConnected) return;
+        if (!u.app && !u.data) { m.textContent = 'Du har den senaste versionen. ' + $('#tid').textContent + '.'; b.disabled = false; return; }
         m.textContent = news(u) + (u.app?.notes?.length ? ' Nytt: ' + u.app.notes.join('. ') + '.' : ''); b.textContent = 'Uppdatera nu'; b.className = 'pri'; b.disabled = false; b.onclick = reload;
       } catch { m.textContent = 'Det gick inte att söka. Kontrollera nätet och prova igen.'; b.disabled = false; }
     };

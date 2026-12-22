@@ -1,5 +1,5 @@
-// Aktieanalys: hämtar aktuell kurs för en aktie. Bara konton i aktie_access.
-// Källa: Yahoo.
+// Aktieanalys: aktuella kurser. Bara konton i aktie_access.
+// { s }: en aktie, från Yahoo. { alla: true }: alla aktier, från Avanzas öppna lista, högst en hämtning i kvarten när börsen är öppen.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -20,6 +20,59 @@ async function yahoo(s: string): Promise<Kurs | null> {
   const c = m.chartPreviousClose;
   return { px: m.regularMarketPrice, d1: m.regularMarketChangePercent ?? (c > 0 ? (m.regularMarketPrice / c - 1) * 100 : null), t: m.regularMarketTime };
 }
+
+/* Alla kurser. Sparas i raden 'kurser' i aktie_data: { at, max, q: { aktie: [kurs, dagens ändring i procent, tid, valuta om inte SEK] } } */
+const KVART = 15 * 60e3, DYGN = 86400e3, OPPNAR = 9 * 60 + 2, STANGER = 17 * 60 + 45;
+// samma namn som AL i pipeline/build.py
+const AL: Record<string, string> = { 'ABBNz.ST': 'ABB.ST', 'AZNl.ST': 'AZN.ST', 'ERIBR.ST': 'ERIC-B.ST', 'SAMPO-DKK.ST': 'SAMPO-SEK.ST', 'SSABAH.ST': 'SSAB-A.ST', 'SSABBH.ST': 'SSAB-B.ST', 'TIETO.ST': 'TIETOS.ST', 'BOOZT-DKK.ST': 'BOOZT.ST' };
+type Alla = { at?: number; max?: number; q?: Record<string, [number, number | null, number, string?]> };
+
+export function behovs(now: number, kurser: Alla, kvall: number): boolean {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Stockholm', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(now)).map((x) => [x.type, x.value]));
+  const min = +p.hour * 60 + +p.minute, dag = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), at = kurser.at || 0;
+  const vardag = dag > 0 && dag < 6, midnatt = now - min * 60e3;
+  if (vardag && min >= OPPNAR && min < STANGER) {
+    if (at > midnatt + 9.75 * 3600e3 && (kurser.max || 0) < midnatt) return false; // ingen handel i dag: helgdag
+    return now - at >= KVART;
+  }
+  // stängt: hämta bara om senaste stängningen saknas
+  let t = midnatt + STANGER * 60e3, d = dag;
+  while (t > now || d === 0 || d === 6) { t -= DYGN; d = (d + 6) % 7; }
+  return Math.max(at, kvall) < t;
+}
+async function hamta(): Promise<Alla> {
+  const q: Alla['q'] = {}; let max = 0;
+  await Promise.all(['se.xsto.large cap stockholm', 'se.xsto.mid cap stockholm', 'se.xsto.small cap stockholm', 'se.fnse'].map(async (v) => {
+    for (let f = 0, n = 1; f < n && f < 1000; f += 100) {
+      const j = await get('https://www.avanza.se/_api/market-stock-filter/stocks', { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ filter: { sectors: [], marketPlaces: [v] }, offset: f, limit: 100, sortBy: { field: 'name', order: 'asc' } }) });
+      n = j.totalNumberOfOrderbooks;
+      for (const r of j.stocks) {
+        if (!(r.lastPrice > 0)) continue;
+        const k = r.shortName.trim().replaceAll(' ', '-').replaceAll('.', '-') + '.ST', t = Math.floor((r.lastPriceUpdated || 0) / 1000);
+        q[AL[k] || k] = [r.lastPrice, r.oneDayChangePercent == null ? null : Math.round(r.oneDayChangePercent * 1e4) / 100, t, ...(r.currency === 'SEK' ? [] : [r.currency])] as [number, number | null, number, string?];
+        if (t * 1000 > max) max = t * 1000;
+      }
+    }
+  }));
+  if (Object.keys(q).length < 600) throw new Error('för få kurser: ' + Object.keys(q).length);
+  return { at: Date.now(), max, q };
+}
+async function alla() {
+  const { data, error } = await sb.from('aktie_data').select('name,updated_at').in('name', ['kurser', 'stocks']); if (error) throw error;
+  const { data: rad, error: e2 } = await sb.from('aktie_data').select('data').eq('name', 'kurser').single(); if (e2) throw e2;
+  const gamla = rad.data as Alla, now = Date.now(), kvall = Date.parse(data.find((x) => x.name === 'stocks')?.updated_at || '') || 0;
+  if (!behovs(now, gamla, kvall)) return gamla;
+  // bara en hämtning åt gången, och minst en minut mellan försök
+  const { data: min } = await sb.from('aktie_data').update({ updated_at: new Date(now).toISOString() }).eq('name', 'kurser').lt('updated_at', new Date(now - 60e3).toISOString()).select('name');
+  if (!min?.length) return gamla;
+  try {
+    const nya = await hamta();
+    const { error: e3 } = await sb.from('aktie_data').update({ data: nya, updated_at: new Date().toISOString() }).eq('name', 'kurser'); if (e3) throw e3;
+    return nya;
+  } catch (e) { console.error(String(e)); return { ...gamla, fel: true }; }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return out({ error: 'metod' }, 405);
@@ -27,7 +80,8 @@ Deno.serve(async (req) => {
   if (!user) return out({ error: 'nekad' }, 401);
   const { data: ok } = await sb.from('aktie_access').select('user_id').eq('user_id', user.id).maybeSingle();
   if (!ok) return out({ error: 'nekad' }, 403);
-  let s = ''; try { ({ s } = await req.json()); } catch { /* tomt */ }
+  let s = '', a = false; try { ({ s, alla: a } = await req.json()); } catch { /* tomt */ }
+  if (a === true) { try { return out(await alla()); } catch (e) { console.error(String(e)); return out({ error: 'kurser' }, 502); } }
   if (typeof s !== 'string' || !/^[A-Z0-9-]{1,24}\.ST$/.test(s)) return out({ error: 'aktie' }, 400);
   try {
     const k = await yahoo(s);
