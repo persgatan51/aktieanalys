@@ -1,16 +1,43 @@
 name: Android-app
-# Lägger upp den signerade apk:n som nedladdning under Releases, som i Elkoll.
+# Provar den signerade apk:n i en emulator och lägger sedan upp den under Releases, som i Elkoll.
 # Den byggs och signeras utanför GitHub, eftersom repot är offentligt och nyckeln inte får ligga här.
 on:
   push:
-    branches: [main]
-    paths: ['android/aktieanalys.apk', '.github/workflows/android.yml']
+    branches: [main, prov-apk]
+    paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  release:
+  prova:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Starta emulator
+        run: |
+          sudo chmod 666 /dev/kvm
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-34;google_apis;x86_64"
+          yes | $S/sdkmanager --install emulator platform-tools "$I" > /dev/null
+          echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 --force
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+          timeout 400 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          sleep 20
+      - name: Gamla apk:n (bara till jämförelse)
+        if: hashFiles('gammal.apk') != ''
+        continue-on-error: true
+        run: bash android/prova.sh gammal.apk gammal
+      - name: Nya apk:n får inte krascha
+        run: bash android/prova.sh android/aktieanalys.apk ny
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: bilder, path: bilder }
+  release:
+    needs: prova
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - name: Lägg upp apk som nedladdning
