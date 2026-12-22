@@ -1,0 +1,17 @@
+name: Versionskoll
+on:
+  push:
+    paths: ['cloud.js', 'sw.js', 'version.json']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: APP_VERSION, version.json och CACHE ska ha samma nummer
+        run: |
+          a=$(grep -oP '^const APP_VERSION = \K\d+' cloud.js)
+          v=$(node -p "require('./version.json').v")
+          c=$(grep -oP "const CACHE = 'aktie-v\K\d+" sw.js)
+          echo "cloud.js=$a version.json=$v sw.js=$c"; test "$a" = "$v" && test "$v" = "$c"

@@ -1,10 +1,11 @@
 /* Inloggning och lagring i Supabase. Laddas före app.js.
    app.js använder window.aktieLoad(fil) för siffrorna och window.claude.use('db'|'user') för det egna. */
+const APP_VERSION = 2;   // samma nummer i version.json och CACHE i sw.js
 (() => {
   const sb = window.__SB__ || window.supabase.createClient(window.AKTIE.URL, window.AKTIE.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const $ = q => document.querySelector(q);
   const must = ({ data, error }) => { if (error) throw error; return data; };
-  let uid = null, recovery = false, started = false, start;
+  let signOut, uid = null, recovery = false, started = false, start;
   const gate = new Promise(r => { start = r; });
 
   /* Siffrorna: senaste versionen sparas i webbläsaren så att appen startar snabbt och fungerar utan nät. */
@@ -73,8 +74,7 @@
     if (!ok) { await sb.auth.signOut({ scope: 'local' }); return login('Det här kontot har inte tillgång till Aktieanalys.'); }
     if (started) return; started = true;
     nav(true); $('#main').innerHTML = '<p class="load">Hämtar bolagen …</p>';
-    const f = document.createElement('p'); f.innerHTML = '<button class="lnk" id="ut">Logga ut</button>'; $('footer').append(f);
-    $('#ut').onclick = async () => {
+    signOut = async () => {
       if (!confirm('Vill du logga ut? Det som är sparat finns kvar till nästa gång.')) return;
       try { await window.aktieSaved?.(); } catch {}
       await sb.auth.signOut({ scope: 'local' });
@@ -87,6 +87,51 @@
   }
   sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { recovery = true; if (!started) newPass(); } });
   window.aktieReady = gate;
+
+  /* Uppdatering: ny version av appen (version.json) eller nya kurser (aktie_data). */
+  const reload = async () => { try { await window.aktieSaved?.(); const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {} location.reload(); };
+  async function check() {
+    const [v, s] = await Promise.all([
+      fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.json(); }),
+      sb.from('aktie_data').select('updated_at').eq('name', 'meta').single().then(must)
+    ]);
+    const had = stamps ? (await stamps).meta : null;
+    return { app: v.v > APP_VERSION ? v : null, data: !!had && s.updated_at !== had, at: s.updated_at };
+  }
+  const news = u => u.app ? 'Det finns en ny version av appen.' : 'Det finns nya kurser.';
+  let last = 0;
+  async function autoCheck() {
+    if (!started || document.hidden || Date.now() - last < 60e3) return; last = Date.now();
+    try { const u = await check(); if (!u.app && !u.data) return; const n = $('#nytt'); n.innerHTML = `<div><span>${news(u)}</span><button class="pri">Uppdatera</button></div>`; n.hidden = false; $('#nytt button').onclick = reload; } catch {}
+  }
+  setInterval(autoCheck, 30 * 60e3);
+  document.addEventListener('visibilitychange', autoCheck);
+
+  /* Inställningar */
+  const TEMA = { auto: 'Som telefonen', light: 'Ljust', dark: 'Mörkt' };
+  function setTheme(t) {
+    const r = document.documentElement;
+    if (t === 'auto') { localStorage.removeItem('tema'); delete r.dataset.theme; } else { localStorage.setItem('tema', t); r.dataset.theme = t; }
+    document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = (t === 'auto' ? i === 1 : t === 'dark') ? '#0f1217' : '#ffffff'; });
+  }
+  window.aktieSettings = (main, meta) => {
+    const now = localStorage.getItem('tema') || 'auto';
+    main.innerHTML = `<h1>Inställningar</h1>
+      <section class="kort"><h2>Utseende</h2><div class="seg" id="tema" role="group" aria-label="Utseende">${Object.entries(TEMA).map(([k, n]) => `<button data-t="${k}" class="${k === now ? 'on' : ''}" aria-pressed="${k === now}">${n}</button>`).join('')}</div></section>
+      <section class="kort"><h2>Uppdatera appen</h2><p>Du har version ${APP_VERSION}. Kurserna hämtades ${new Date(meta.date + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' })} och uppdateras varje vardagskväll.</p>
+        <button id="sok">Sök efter uppdatering</button><p id="sokm" role="status" style="margin-top:12px"></p></section>
+      <section class="kort"><h2>Konto</h2><button id="ut">Logga ut</button></section>`;
+    $('#tema').onclick = e => { const b = e.target.closest('button'); if (!b) return; setTheme(b.dataset.t); $('#tema').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
+    $('#ut').onclick = () => signOut();
+    $('#sok').onclick = async () => {
+      const b = $('#sok'), m = $('#sokm'); b.disabled = true; m.textContent = 'Söker …';
+      try {
+        const u = await check(); if (!m.isConnected) return;
+        if (!u.app && !u.data) { m.textContent = 'Du har den senaste versionen och de senaste kurserna.'; b.disabled = false; return; }
+        m.textContent = news(u) + (u.app?.notes?.length ? ' Nytt: ' + u.app.notes.join('. ') + '.' : ''); b.textContent = 'Uppdatera nu'; b.className = 'pri'; b.disabled = false; b.onclick = reload;
+      } catch { m.textContent = 'Det gick inte att söka. Kontrollera nätet och prova igen.'; b.disabled = false; }
+    };
+  };
   addEventListener('DOMContentLoaded', () => enter().catch(() => login('Ingen kontakt med servern. Kontrollera nätet och prova igen.')));
 
   /* Ny version av appen: ta över direkt, ladda om nästa gång appen öppnas från bakgrunden. */

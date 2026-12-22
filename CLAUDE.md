@@ -5,7 +5,9 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 ## Uppbyggnad
 - Statisk PWA utan byggsteg, samma upplägg som PT-kingen: `index.html`, `app.css`, `app.js` (alla vyer), `rules.js` (nyckeltal och experternas regler), `school.js` (aktieskolan), `cloud.js` (inloggning, Supabase, offline), `sw.js`.
 - Hosting: Vercel, kopplat till `main`. `pipeline/` och `supabase/` läggs inte ut på webben (`.vercelignore`).
-- Nya filer ska in i `SHELL` i `sw.js`, och `CACHE` ska då höjas.
+- Version: `APP_VERSION` i `cloud.js`, `v` i `version.json` och `CACHE` i `sw.js` har samma nummer och höjs vid varje ändring av appen. Skriv vad som är nytt i `notes`. Jobbet "Versionskoll" kontrollerar det.
+- Nya filer ska in i `SHELL` i `sw.js`.
+- Utseende: `localStorage.tema` (`light`/`dark`, saknas = som telefonen) sätter `data-theme`. Använd bara färgvariablerna i `app.css`.
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
 
 ## Supabase
