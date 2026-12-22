@@ -11,10 +11,14 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
 
 ## Supabase
-- Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionen `aktie-ingest`.
+- Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionerna `aktie-ingest` och `aktie-kurs`.
 - `aktie_access`: konton som får använda appen (läggs till med service role). Inloggningen delas med PT-kingen, därför räcker det inte att vara inloggad.
 - `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola` och en rad per egen algoritm.
 - `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`).
+
+## Aktuell kurs
+- `aktie-kurs` (kräver inloggning och rad i `aktie_access`) hämtar en akties kurs när aktiesidan öppnas eller användaren trycker på knappen. Yahoo för Nasdaq och First North, Avanza för NGM och Spotlight (Yahoos kurser där är gamla).
+- Kursen visas bara på aktiesidan och ändrar inte `stocks`.
 
 ## Daglig uppdatering
 - `.github/workflows/uppdatera.yml` kör `pipeline/run.sh` på vardagar, `check.py` jämför med förra versionen och `upload.py` skickar godkända filer till `aktie-ingest`.

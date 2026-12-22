@@ -1,6 +1,6 @@
 /* Inloggning och lagring i Supabase. Laddas före app.js.
    app.js använder window.aktieLoad(fil) för siffrorna och window.claude.use('db'|'user') för det egna. */
-const APP_VERSION = 2;   // samma nummer i version.json och CACHE i sw.js
+const APP_VERSION = 3;   // samma nummer i version.json och CACHE i sw.js
 (() => {
   const sb = window.__SB__ || window.supabase.createClient(window.AKTIE.URL, window.AKTIE.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const $ = q => document.querySelector(q);
@@ -24,6 +24,9 @@ const APP_VERSION = 2;   // samma nummer i version.json och CACHE i sw.js
       return row.data;
     } catch (e) { if (old) return old.json(); throw e; }
   };
+
+  /* Aktuell kurs för en aktie, via funktionen aktie-kurs. */
+  window.aktieLive = async (s, mk) => must(await sb.functions.invoke('aktie-kurs', { body: { s, mk } }));
 
   /* Det egna: portfölj, bevakning, aktiehus, skola och algoritmer. En rad per dokument. */
   const T = () => sb.from('aktie_docs');
