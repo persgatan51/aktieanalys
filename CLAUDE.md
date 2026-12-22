@@ -7,14 +7,16 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Hosting: Vercel, kopplat till `main`. `pipeline/` och `supabase/` läggs inte ut på webben (`.vercelignore`).
 - Version: `APP_VERSION` i `cloud.js`, `v` i `version.json` och `CACHE` i `sw.js` har samma nummer och höjs vid varje ändring av appen. Skriv vad som är nytt i `notes`. Jobbet "Versionskoll" kontrollerar det.
 - Nya filer ska in i `SHELL` i `sw.js`.
-- Utseende: `localStorage.tema` (`light`/`dark`, saknas = som telefonen) sätter `data-theme`. Använd bara färgvariablerna i `app.css`.
+- Utseende: `localStorage.tema` (`light`/`dark`, saknas = som telefonen) sätter `data-theme`. Använd bara färgvariablerna i `app.css`. Typsnittet Figtree ligger i `fonts/`.
+- Navigering: fyra flikar längst ner (Hem, Mina aktier, Upptäck, Skola), övriga sidor har en tillbakaknapp. `FLIK` och `TOPP` i `app.js` styr det. Skärmbredd under 700 px (`MOB`) ger listor (`rad()`), bredare ger tabeller.
+- Omdesignen byggs i tre steg enligt godkända skisser: 1 meny, stil och listor (version 7), 2 aktiesidan, 3 Hem och Mina aktier. Till steg 3 visar Hem samma sak som Börserna.
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
 
 ## Supabase
 - Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionerna `aktie-ingest` och `aktie-kurs`, schemat `aktie-kurser` och nyckeln `aktie_cron` i valvet.
 - `aktie_access`: konton som får använda appen (läggs till med service role). Inloggningen delas med PT-kingen, därför räcker det inte att vara inloggad.
 - `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola` och en rad per egen algoritm.
-- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`).
+- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`, `algoritmer`, `linjer`). `linjer` är de små kurslinjerna i listorna, från `pipeline/linjer.js`. En ny fil måste läggas till i `NAMES` i `aktie-ingest` innan den skickas.
 
 ## Listor
 - Appen har bara Large, Mid och Small Cap samt First North. NGM och Spotlight togs bort på användarens begäran.

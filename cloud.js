@@ -1,6 +1,6 @@
 /* Inloggning och lagring i Supabase. Laddas före app.js.
    app.js använder window.aktieLoad(fil) för siffrorna och window.claude.use('db'|'user') för det egna. */
-const APP_VERSION = 6;   // samma nummer i version.json och CACHE i sw.js
+const APP_VERSION = 7;   // samma nummer i version.json och CACHE i sw.js
 (() => {
   const sb = window.__SB__ || window.supabase.createClient(window.AKTIE.URL, window.AKTIE.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const $ = q => document.querySelector(q);
@@ -68,7 +68,7 @@ const APP_VERSION = 6;   // samma nummer i version.json och CACHE i sw.js
   /* Inloggning */
   const FEL = [[/invalid login/i, 'Fel e-post eller lösenord.'], [/not confirmed/i, 'Bekräfta din e-post först. Länken finns i mejlet du fick när kontot skapades.'], [/rate|too many|security purposes/i, 'För många försök. Vänta en stund och prova igen.'], [/password should|weak/i, 'Välj ett längre lösenord, minst 8 tecken.'], [/different from the old/i, 'Välj ett annat lösenord än det du hade.'], [/fetch|network/i, 'Ingen kontakt med servern. Kontrollera nätet och prova igen.']];
   const fel = e => (FEL.find(([r]) => r.test(e?.message || '')) || [0, 'Det gick inte. Prova igen.'])[1];
-  const nav = on => { document.querySelectorAll('header nav,.find,#tid').forEach(x => { x.hidden = !on; }); };
+  const nav = on => { document.querySelectorAll('header nav,.find,.ikon,#tid').forEach(x => { x.hidden = !on; }); };
   function box(h) { nav(false); $('#main').innerHTML = `<section class="login">${h}</section>`; }
   function login(msg = '') {
     box(`<h1>Logga in</h1><p>Använd samma e-post och lösenord som i PT-kingen.</p>

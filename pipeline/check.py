@@ -38,6 +38,7 @@ def th(n,p):
 def ti(n,p):
     q=[abs((1-a[s]['px']/x['c'])*100) for s,x in n['c'].items()];return len(n['c'])>=.8*len(p['c']) and max(q)<95 and all(x['h'] for x in n['c'].values()),f"investmentbolag {len(n['c'])} (förut {len(p['c'])})"
 opt('algoritmer.json',lambda n,p:(len(n)>=5 and all(x['id'] and x['name'] and x['rules'] for x in n),f'algoritmer {len(n)}'))
+opt('linjer.json',lambda n,p:(len(n)>=.8*len(S) and set(n)<=set(a) and all(6<=len(v)<=14 and all(0<=x<=99 for x in v) for v in n.values()),f'kurslinjer {len(n)}'))
 opt('houses.json',th);opt('inv.json',ti)
 for f in ut:shutil.copy('app/'+f,'ut/'+f)
 print('\nGODKÄNT:',' '.join(sorted(ut)))

@@ -1,6 +1,6 @@
 // Aktieanalys: appens filer sparas så att den startar utan nät. Höj CACHE när en fil läggs till eller tas bort.
-const CACHE = 'aktie-v6';
-const SHELL = ['/', '/app.css', '/config.js', '/vendor/supabase-2.45.4.js', '/cloud.js', '/rules.js', '/school.js', '/app.js', '/manifest.webmanifest', '/icons/icon-192.png'];
+const CACHE = 'aktie-v7';
+const SHELL = ['/', '/app.css', '/fonts/figtree.woff2', '/config.js', '/vendor/supabase-2.45.4.js', '/cloud.js', '/rules.js', '/school.js', '/app.js', '/manifest.webmanifest', '/icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'aktie-data').map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
