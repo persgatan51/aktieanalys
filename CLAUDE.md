@@ -11,7 +11,7 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
 
 ## Supabase
-- Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionerna `aktie-ingest` och `aktie-kurs`.
+- Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionerna `aktie-ingest` och `aktie-kurs`, schemat `aktie-kurser` och nyckeln `aktie_cron` i valvet.
 - `aktie_access`: konton som får använda appen (läggs till med service role). Inloggningen delas med PT-kingen, därför räcker det inte att vara inloggad.
 - `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola` och en rad per egen algoritm.
 - `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`).
@@ -22,7 +22,7 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 ## Aktuell kurs
 - `aktie-kurs` (kräver inloggning och rad i `aktie_access`) hämtar en akties kurs när aktiesidan öppnas eller användaren trycker på knappen. Källa: Yahoo.
 
-- `{alla:true}` till samma funktion ger alla kurser (Avanzas öppna lista), sparade i raden `kurser` i `aktie_data`. Nya hämtas högst en gång i kvarten när börsen är öppen, och en gång efter stängning om kvällens hämtning saknas. `omrakna()` i `app.js` räknar om nyckeltal som följer kursen. `AL` i funktionen ska vara samma som i `pipeline/build.py`.
+- `{alla:true}` till samma funktion ger alla kurser (Avanzas öppna lista), sparade i raden `kurser` i `aktie_data`. Schemat `aktie-kurser` (pg_cron) hämtar varje kvart på vardagar när börsen är öppen, även när appen är stängd. Missas en körning hämtar appen själv när den öppnas. En hämtning görs efter stängning om kvällens hämtning saknas. `omrakna()` i `app.js` räknar om nyckeltal som följer kursen. `AL` i funktionen ska vara samma som i `pipeline/build.py`.
 
 ## Daglig uppdatering
 - `.github/workflows/uppdatera.yml` kör `pipeline/run.sh` på vardagar, `check.py` jämför med förra versionen och `upload.py` skickar godkända filer till `aktie-ingest`.

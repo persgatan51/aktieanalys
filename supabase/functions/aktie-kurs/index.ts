@@ -1,5 +1,6 @@
 // Aktieanalys: aktuella kurser. Bara konton i aktie_access.
 // { s }: en aktie, från Yahoo. { alla: true }: alla aktier, från Avanzas öppna lista, högst en hämtning i kvarten när börsen är öppen.
+// Schemat (pg_cron, aktie-kurser) anropar { alla: true } varje kvart med nyckeln i x-aktie-cron.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -22,7 +23,8 @@ async function yahoo(s: string): Promise<Kurs | null> {
 }
 
 /* Alla kurser. Sparas i raden 'kurser' i aktie_data: { at, max, q: { aktie: [kurs, dagens ändring i procent, tid, valuta om inte SEK] } } */
-const KVART = 15 * 60e3, DYGN = 86400e3, OPPNAR = 9 * 60 + 2, STANGER = 17 * 60 + 45;
+// Schemat går varje kvart. 14 minuter gör att nästa körning inte hoppas över när förra blev klar några sekunder senare.
+const KVART = 14 * 60e3, DYGN = 86400e3, OPPNAR = 9 * 60 + 2, STANGER = 17 * 60 + 45;
 // samma namn som AL i pipeline/build.py
 const AL: Record<string, string> = { 'ABBNz.ST': 'ABB.ST', 'AZNl.ST': 'AZN.ST', 'ERIBR.ST': 'ERIC-B.ST', 'SAMPO-DKK.ST': 'SAMPO-SEK.ST', 'SSABAH.ST': 'SSAB-A.ST', 'SSABBH.ST': 'SSAB-B.ST', 'TIETO.ST': 'TIETOS.ST', 'BOOZT-DKK.ST': 'BOOZT.ST' };
 type Alla = { at?: number; max?: number; q?: Record<string, [number, number | null, number, string?]> };
@@ -58,7 +60,7 @@ async function hamta(): Promise<Alla> {
   if (Object.keys(q).length < 600) throw new Error('för få kurser: ' + Object.keys(q).length);
   return { at: Date.now(), max, q };
 }
-async function alla() {
+async function alla(): Promise<Alla & { fel?: boolean }> {
   const { data, error } = await sb.from('aktie_data').select('name,updated_at').in('name', ['kurser', 'stocks']); if (error) throw error;
   const { data: rad, error: e2 } = await sb.from('aktie_data').select('data').eq('name', 'kurser').single(); if (e2) throw e2;
   const gamla = rad.data as Alla, now = Date.now(), kvall = Date.parse(data.find((x) => x.name === 'stocks')?.updated_at || '') || 0;
@@ -76,6 +78,11 @@ async function alla() {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return out({ error: 'metod' }, 405);
+  const nyckel = req.headers.get('x-aktie-cron');
+  if (nyckel) { // schemat i databasen, se aktie_hamta_kurser()
+    const { data: ja } = await sb.rpc('aktie_cron_ok', { k: nyckel }); if (ja !== true) return out({ error: 'nekad' }, 401);
+    try { const k = await alla(); return out({ at: k.at ?? null, antal: Object.keys(k.q || {}).length, fel: k.fel === true }); } catch (e) { console.error(String(e)); return out({ error: 'kurser' }, 502); }
+  }
   const { data: { user } } = await sb.auth.getUser((req.headers.get('authorization') || '').replace(/^Bearer /, ''));
   if (!user) return out({ error: 'nekad' }, 401);
   const { data: ok } = await sb.from('aktie_access').select('user_id').eq('user_id', user.id).maybeSingle();
