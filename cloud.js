@@ -1,6 +1,6 @@
 /* Inloggning och lagring i Supabase. Laddas före app.js.
    app.js använder window.aktieLoad(fil) för siffrorna och window.claude.use('db'|'user') för det egna. */
-const APP_VERSION = 7;   // samma nummer i version.json och CACHE i sw.js
+const APP_VERSION = 8;   // samma nummer i version.json och CACHE i sw.js
 (() => {
   const sb = window.__SB__ || window.supabase.createClient(window.AKTIE.URL, window.AKTIE.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const $ = q => document.querySelector(q);
@@ -32,6 +32,10 @@ const APP_VERSION = 7;   // samma nummer i version.json och CACHE i sw.js
   window.aktieLive = async s => must(await sb.functions.invoke('aktie-kurs', { body: { s } }));
   /* Alla kurser. Funktionen hämtar nya högst en gång i kvarten, annars svarar den med de sparade. */
   window.aktieKurser = async () => must(await sb.functions.invoke('aktie-kurs', { body: { alla: true } }));
+
+  /* Dagens nyheter från bolagen, högst en hämtning var femte minut. Äldre nyheter ligger i detail-*. */
+  let nytt, nyttAt = 0;
+  window.aktieNytt = () => { if (!nytt || Date.now() - nyttAt > 300e3) { nyttAt = Date.now(); nytt = sb.from('aktie_data').select('data').eq('name', 'nyheter-nu').maybeSingle().then(must).then(r => r?.data || null).catch(() => { nytt = null; return null; }); } return nytt; };
 
   /* Notiser på den här telefonen. Funktionen aktie-notis skickar dem. */
   const swReg = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, n) => setTimeout(() => n(new Error('Appen är inte redo. Stäng den, öppna igen och prova på nytt.')), 8000))]);

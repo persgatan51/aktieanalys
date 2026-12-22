@@ -9,14 +9,21 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Nya filer ska in i `SHELL` i `sw.js`.
 - Utseende: `localStorage.tema` (`light`/`dark`, saknas = som telefonen) sätter `data-theme`. Använd bara färgvariablerna i `app.css`. Typsnittet Figtree ligger i `fonts/`.
 - Navigering: fyra flikar längst ner (Hem, Mina aktier, Upptäck, Skola), övriga sidor har en tillbakaknapp. `FLIK` och `TOPP` i `app.js` styr det. Skärmbredd under 700 px (`MOB`) ger listor (`rad()`), bredare ger tabeller.
-- Omdesignen byggs i tre steg enligt godkända skisser: 1 meny, stil och listor (version 7), 2 aktiesidan, 3 Hem och Mina aktier. Till steg 3 visar Hem samma sak som Börserna.
+- Omdesignen byggs i tre steg enligt godkända skisser: 1 meny, stil och listor (version 7), 2 aktiesidan (version 8), 3 Hem och Mina aktier. Till steg 3 visar Hem samma sak som Börserna.
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
+
+- Aktiesidan (`vStock`) visar det viktigaste. Resten ligger på undersidor, `#aktie-X~nyckeltal`, `~bokslut`, `~om`, `~algoritmer`, `~rad` och `~innehav` (`DEL`, `vDel`). Det ska alltid synas på aktiesidan om någon algoritm passar. `fragor()` ger de fyra svaren under "Så ser bolaget ut": jämförelse med mitten av branschen, egna svar för banker och investmentbolag, och uppgift som saknas ska sägas rent ut.
+
+## Nyheter
+- Bolagens egna besked från Nasdaqs öppna flöde (`api.news.eu.nasdaq.com`). Bara rubrik, datum och länk sparas. Nasdaqs villkorssida gick inte att läsa när det byggdes: håll hämtningen liten och visa inte flödet öppet utan inloggning.
+- Kvällen: `pipeline/nyheter.mjs` lägger de senaste i `detail-*` (`nw`) och kopplingen bolagsnamn till aktie i `nyheter`. Namn som inte går att koppla läggs i `HAND`.
+- Dagen: funktionen `aktie-nyheter` (schemat med samma namn, två gånger i timmen på vardagar) skriver de fyra senaste dagarna i `nyheter-nu`. Båda delar `logik.js`.
 
 ## Supabase
 - Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionerna `aktie-ingest` och `aktie-kurs`, schemat `aktie-kurser` och nyckeln `aktie_cron` i valvet.
 - `aktie_access`: konton som får använda appen (läggs till med service role). Inloggningen delas med PT-kingen, därför räcker det inte att vara inloggad.
 - `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola` och en rad per egen algoritm.
-- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`, `algoritmer`, `linjer`). `linjer` är de små kurslinjerna i listorna, från `pipeline/linjer.js`. En ny fil måste läggas till i `NAMES` i `aktie-ingest` innan den skickas.
+- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`, `algoritmer`, `linjer`, `nyheter`, `nyheter-nu`). `linjer` är de små kurslinjerna i listorna, från `pipeline/linjer.js`. En ny fil måste läggas till i `NAMES` i `aktie-ingest` innan den skickas.
 
 ## Listor
 - Appen har bara Large, Mid och Small Cap samt First North. NGM och Spotlight togs bort på användarens begäran.

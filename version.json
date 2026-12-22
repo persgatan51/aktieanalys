@@ -1,8 +1,9 @@
 {
-  "v": 7,
+  "v": 8,
   "date": "2026-12-22",
   "notes": [
-    "Nytt utseende med meny längst ner",
-    "Upptäck samlar sökning, algoritmer och börserna"
+    "Ny aktiesida med det viktigaste först",
+    "Senaste nytt från bolagen",
+    "Fyra enkla svar om hur bolaget ser ut"
   ]
 }

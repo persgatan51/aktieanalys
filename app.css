@@ -75,3 +75,19 @@ footer #tid{margin:0 0 6px}footer details{border:0;padding:4px 0}
 .rad .hg{width:112px}.rad .hg b{white-space:nowrap}.sor p{margin:6px 0 0}
 @media(max-width:600px){.ht td:nth-child(3){white-space:nowrap}}
 .crit li>:only-child{flex:1 1 auto!important;text-align:left}
+
+
+/* aktiesidan */
+[data-sida=aktie] .ikon[href]{display:none}#w[aria-pressed=true]{color:var(--lnk)}#w[aria-pressed=true] path{fill:currentColor}
+.akt{display:grid;gap:28px;max-width:640px;margin:auto}.akt h2{margin:0 0 6px}.akt section>p:last-child{margin-bottom:0}
+.topp{display:flex;gap:14px;align-items:center;margin-bottom:12px}.topp .sym{width:48px;height:48px;font-size:20px}.topp h1{font-size:24px;margin:0;letter-spacing:-.2px}.topp p{margin:0;font-size:15px}
+#kurs .big{font-size:44px}#kurs p{margin:4px 0 0}#kr b{font-weight:700}
+#px{margin-top:12px;touch-action:pan-y}#dia #lh{margin:6px 0 0}.omr{display:flex;gap:4px;margin-top:8px}.omr button{flex:1;padding:8px 2px;border-radius:99px;font-weight:400;font-size:15px}.omr button:not(.on){background:none;color:var(--mut)}.omr .on{font-weight:600}
+.tidr{display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;margin:4px 0 8px}.tidr button{font-size:14px;padding:4px 0}
+.tva{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tva button{display:flex;gap:8px;align-items:center;justify-content:center;min-height:50px;border-radius:14px;padding:8px 10px}
+.akt .panel>p{margin:0 0 8px}.stp{display:block;height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 8px}.stp i{display:block;height:100%;background:var(--mark)}
+.mer{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-8px;font-weight:600;color:var(--lnk);text-decoration:none}
+.klick{display:block;color:var(--ink);text-decoration:none}.klick>.sm{display:block}.tre{display:flex;gap:4px;height:9px;margin:4px 0 8px}.tre i{border-radius:9px;background:#8b95a3}.tre .k{background:var(--up)}.tre .s{background:var(--dn)}
+.ny{display:block;padding:11px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.ny b{display:block;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.ny small{color:var(--mut)}#nyt .lnk{padding-left:0}
+#fra details{padding:0;border-color:var(--line)}#fra details:first-of-type{border-top:1px solid var(--line)}#fra summary{display:flex;align-items:center;gap:12px;padding:11px 0;list-style:none}#fra summary::-webkit-details-marker{display:none}#fra summary>span{flex:1}#fra summary :is(b,small){display:block}#fra summary b{font-weight:600;font-size:17px}#fra summary small{color:var(--mut)}#fra .pil{transform:rotate(90deg)}#fra [open] .pil{transform:rotate(-90deg)}#fra details>p{margin:0 0 14px}#fra>p{margin-top:12px}
+@media(min-width:960px){.akt{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;align-items:start}.akt>:first-child{grid-row:span 2}}
