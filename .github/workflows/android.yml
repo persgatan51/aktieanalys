@@ -3,13 +3,14 @@ name: Android-app
 # Den byggs och signeras utanför GitHub, eftersom repot är offentligt och nyckeln inte får ligga här.
 on:
   push:
-    branches: [main]
+    branches: [prov-uppgradering]
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   prova:
+    strategy: { fail-fast: false, matrix: { sdk: [34, 36], fall: [orord, ja, nej] } }
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -17,7 +18,7 @@ jobs:
       - name: Starta emulator
         run: |
           sudo chmod 666 /dev/kvm
-          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-34;google_apis;x86_64"
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.sdk }};google_apis;x86_64"
           yes | $S/sdkmanager --install emulator platform-tools "$I" > /dev/null
           echo no | $S/avdmanager create avd -n t -k "$I" -d pixel_6 --force
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
@@ -31,24 +32,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Apk:n ska starta och visa appen
-        run: bash android/prova.sh android/aktieanalys.apk ny
+        run: bash android/scenario.sh ${{ matrix.fall }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: bilder, path: bilder }
-  release:
-    needs: prova
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/checkout@v4
-      - name: Lägg upp apk som nedladdning
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          N="Senaste versionen av Aktieanalys. Ladda ner aktieanalys.apk på telefonen och installera. Kräver Android och Chrome."
-          if gh release view app >/dev/null 2>&1; then
-            gh release upload app android/aktieanalys.apk --clobber
-            gh release edit app --notes "$N"
-          else
-            gh release create app android/aktieanalys.apk --title "Android-app" --notes "$N"
-          fi
+        with: { name: 'bilder-${{ matrix.sdk }}-${{ matrix.fall }}', path: bilder }
