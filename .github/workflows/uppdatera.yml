@@ -21,6 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: pip install -q yfinance curl_cffi
+      - name: Webbläsare för börslistorna
+        run: |
+          npm install --no-save --no-package-lock --silent playwright@1.63.0
+          npx playwright install --with-deps --only-shell chromium > /dev/null
       - name: Hämta gårdagens siffror
         run: python3 upload.py get
       - name: Hämta nya siffror
