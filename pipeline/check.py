@@ -28,7 +28,7 @@ ut+=['stocks.json','markets.json','meta.json']+[os.path.basename(f) for f in glo
 def opt(f,test):
     # valfria delar: duger de inte behåller appen gårdagens fil
     try:
-        n,p=J('app/'+f),J('prev/'+f);ok,t=test(n,p)
+        n=J('app/'+f);p=J('prev/'+f) if os.path.exists('prev/'+f) else n;ok,t=test(n,p)
         ok=ok and os.path.getmtime('app/'+f)>=os.path.getmtime('app/stocks.json')
     except Exception as e:ok,t=False,repr(e)[:200]
     print('ok ' if ok else 'HOPPAR ÖVER',f,t)
@@ -37,6 +37,7 @@ def th(n,p):
     x,y=[sum(len(v) for s,v in z['r'].items() if s in a or s in b) for z in(n,p)];return x>=.9*y and n['to']>=p['to'] and set(n['r'])<=set(a),f"råd {x} (förut {y}), till {n['to']}"
 def ti(n,p):
     q=[abs((1-a[s]['px']/x['c'])*100) for s,x in n['c'].items()];return len(n['c'])>=.8*len(p['c']) and max(q)<95 and all(x['h'] for x in n['c'].values()),f"investmentbolag {len(n['c'])} (förut {len(p['c'])})"
+opt('algoritmer.json',lambda n,p:(len(n)>=5 and all(x['id'] and x['name'] and x['rules'] for x in n),f'algoritmer {len(n)}'))
 opt('houses.json',th);opt('inv.json',ti)
 for f in ut:shutil.copy('app/'+f,'ut/'+f)
 print('\nGODKÄNT:',' '.join(sorted(ut)))

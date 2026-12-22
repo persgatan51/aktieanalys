@@ -24,6 +24,14 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 
 - `{alla:true}` till samma funktion ger alla kurser (Avanzas öppna lista), sparade i raden `kurser` i `aktie_data`. Schemat `aktie-kurser` (pg_cron) hämtar varje kvart på vardagar när börsen är öppen, även när appen är stängd. Missas en körning hämtar appen själv när den öppnas. En hämtning görs efter stängning om kvällens hämtning saknas. `omrakna()` i `app.js` räknar om nyckeltal som följer kursen. `AL` i funktionen ska vara samma som i `pipeline/build.py`.
 
+## Notiser
+- `aktie-notis` skickar web push. Schemat `aktie-notiser` (pg_cron) kör tre minuter efter varje kurshämtning och på kvällen. Inget skickas mellan 22 och 8.
+- `logik.js` bestämmer vad som blir en notis: stor rörelse, målkurs (dagtid), algoritmträff, nytt råd (kväll) och veckobrev (fredag, av från början). Ändras hur `app.js` räknar algoritmer måste `logik.js` ändras likadant.
+- Experternas regler hämtas från raden `algoritmer`, som `pipeline/algoritmer.js` skriver från `rules.js`.
+- Tabeller: `aktie_push` (telefoner), `aktie_notis_minne` (förra kvällens läge), `aktie_notis_logg` (samma notis skickas aldrig två gånger). I `aktie_docs`: `notiser` (val), `mal` (målkurser), `senaste` (skrivs av funktionen).
+- Nyckelparet ligger i valvet som `aktie_vapid`. Byts det måste alla slå på notiser igen.
+- Apk:n behöver `DelegationService` och `NotificationPermissionRequestActivity` i manifestet. `android/prova-notis.mjs` provar det i emulatorn.
+
 ## Daglig uppdatering
 - `.github/workflows/uppdatera.yml` kör `pipeline/run.sh` på vardagar, `check.py` jämför med förra versionen och `upload.py` skickar godkända filer till `aktie-ingest`.
 - Ändra inte gränserna i `check.py` för att få en körning godkänd.

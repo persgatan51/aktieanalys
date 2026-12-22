@@ -1,6 +1,6 @@
 /* Inloggning och lagring i Supabase. Laddas före app.js.
    app.js använder window.aktieLoad(fil) för siffrorna och window.claude.use('db'|'user') för det egna. */
-const APP_VERSION = 5;   // samma nummer i version.json och CACHE i sw.js
+const APP_VERSION = 6;   // samma nummer i version.json och CACHE i sw.js
 (() => {
   const sb = window.__SB__ || window.supabase.createClient(window.AKTIE.URL, window.AKTIE.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const $ = q => document.querySelector(q);
@@ -32,6 +32,24 @@ const APP_VERSION = 5;   // samma nummer i version.json och CACHE i sw.js
   window.aktieLive = async s => must(await sb.functions.invoke('aktie-kurs', { body: { s } }));
   /* Alla kurser. Funktionen hämtar nya högst en gång i kvarten, annars svarar den med de sparade. */
   window.aktieKurser = async () => must(await sb.functions.invoke('aktie-kurs', { body: { alla: true } }));
+
+  /* Notiser på den här telefonen. Funktionen aktie-notis skickar dem. */
+  const swReg = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, n) => setTimeout(() => n(new Error('Appen är inte redo. Stäng den, öppna igen och prova på nytt.')), 8000))]);
+  const b64 = b => Uint8Array.from(atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const spara = async s => { const j = s.toJSON(); must(await sb.from('aktie_push').upsert({ user_id: uid, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth })); };
+  window.aktiePush = {
+    stod: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+    async pa() { if (!this.stod || Notification.permission !== 'granted') return false; const s = await (await swReg()).pushManager.getSubscription(); if (s) spara(s).catch(() => {}); return !!s; },
+    async start() {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('Notiser är inte tillåtna. Tillåt dem för Aktieanalys i telefonens inställningar och prova igen.');
+      const reg = await swReg(), { publik } = must(await sb.functions.invoke('aktie-notis', { body: { nyckel: true } }));
+      await (await reg.pushManager.getSubscription())?.unsubscribe();
+      await spara(await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(publik) }));
+    },
+    async stopp() { if (!this.stod) return; const s = await (await swReg()).pushManager.getSubscription(); if (!s) return; must(await sb.from('aktie_push').delete().eq('endpoint', s.endpoint)); await s.unsubscribe(); },
+    async prov() { const r = must(await sb.functions.invoke('aktie-notis', { body: { test: true } })); if (!r.skickade) throw new Error('Notisen kom inte iväg. Stäng av notiserna, slå på dem igen och prova på nytt.'); }
+  };
+  navigator.serviceWorker?.addEventListener('message', e => { if (typeof e.data?.hash === 'string') location.hash = e.data.hash; });
 
   /* Det egna: portfölj, bevakning, aktiehus, skola och algoritmer. En rad per dokument. */
   const T = () => sb.from('aktie_docs');
@@ -85,6 +103,7 @@ const APP_VERSION = 5;   // samma nummer i version.json och CACHE i sw.js
     signOut = async () => {
       if (!confirm('Vill du logga ut? Det som är sparat finns kvar till nästa gång.')) return;
       try { await window.aktieSaved?.(); } catch {}
+      try { await window.aktiePush.stopp(); } catch {}
       await sb.auth.signOut({ scope: 'local' });
       Object.keys(localStorage).filter(k => k.startsWith('aktie-')).forEach(k => localStorage.removeItem(k));
       try { await caches.delete(DB); } catch {}
@@ -126,8 +145,9 @@ const APP_VERSION = 5;   // samma nummer i version.json och CACHE i sw.js
     const now = localStorage.getItem('tema') || 'auto';
     main.innerHTML = `<h1>Inställningar</h1>
       <section class="kort"><h2>Utseende</h2><div class="seg" id="tema" role="group" aria-label="Utseende">${Object.entries(TEMA).map(([k, n]) => `<button data-t="${k}" class="${k === now ? 'on' : ''}" aria-pressed="${k === now}">${n}</button>`).join('')}</div></section>
-      <section class="kort"><h2>Uppdatera appen</h2><p>Du har version ${APP_VERSION}. Kurserna uppdateras när du öppnar appen, högst en gång i kvarten medan börsen är öppen. Bokslut och aktiehusens råd uppdateras varje vardagskväll.</p>
+      <section class="kort"><h2>Uppdatera appen</h2><p>Du har version ${APP_VERSION}. Kurserna uppdateras varje kvart medan börsen är öppen. Bokslut och aktiehusens råd uppdateras varje vardagskväll.</p>
         <button id="sok">Sök efter uppdatering</button><p id="sokm" role="status" style="margin-top:12px"></p></section>
+      <section class="kort" id="nset"></section>
       <section class="kort"><h2>Konto</h2><button id="ut">Logga ut</button></section>`;
     $('#tema').onclick = e => { const b = e.target.closest('button'); if (!b) return; setTheme(b.dataset.t); $('#tema').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); };
     $('#ut').onclick = () => signOut();

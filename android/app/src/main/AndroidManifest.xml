@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <application android:label="Aktieanalys" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:theme="@style/Launch">
     <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
     <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true" android:label="Aktieanalys">
@@ -16,5 +17,11 @@
     <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
       <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="https://aktieanalys-nine.vercel.app/"/>
     </activity>
+    <!-- Notiser: Chrome lämnar över dem hit så att de visas som Aktieanalys. Båda delarna måste finnas. -->
+    <service android:name="com.google.androidbrowserhelper.trusted.DelegationService" android:exported="true">
+      <meta-data android:name="android.support.customtabs.trusted.SMALL_ICON" android:resource="@drawable/ic_notis"/>
+      <intent-filter><action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+    </service>
+    <activity android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity" android:exported="false"/>
   </application>
 </manifest>
