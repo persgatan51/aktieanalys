@@ -3,7 +3,7 @@ name: Android-app
 # Den byggs och signeras utanför GitHub, eftersom repot är offentligt och nyckeln inte får ligga här.
 on:
   push:
-    branches: [main, prov-apk]
+    branches: [main]
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
