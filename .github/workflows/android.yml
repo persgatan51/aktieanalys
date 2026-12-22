@@ -28,11 +28,7 @@ jobs:
           for i in $(seq 60); do [ "$($A shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
           $A devices; [ "$($A shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -40 emu.log; exit 1; }
           sleep 20
-      - name: Gamla apk:n (bara till jämförelse)
-        if: hashFiles('gammal.apk') != ''
-        continue-on-error: true
-        run: bash android/prova.sh gammal.apk gammal
-      - name: Nya apk:n får inte krascha
+      - name: Apk:n ska starta och visa appen
         run: bash android/prova.sh android/aktieanalys.apk ny
       - uses: actions/upload-artifact@v4
         if: always()
