@@ -1,6 +1,6 @@
 // Marknader, nyckeltal, begrepp och algoritmer. Ändra här för att justera reglerna.
-const MK={large:'Large Cap',mid:'Mid Cap',small:'Small Cap',fn:'First North',ngm:'NGM',spot:'Spotlight'};
-const MKT={all:['Hela Sverige','Alla svenska aktier på de fyra börserna'],large:['Large Cap','Nasdaq Stockholm, bolag över 1 miljard euro'],mid:['Mid Cap','Nasdaq Stockholm, 150 miljoner till 1 miljard euro'],small:['Small Cap','Nasdaq Stockholm, bolag under 150 miljoner euro'],fn:['First North','Nasdaqs tillväxtmarknad med lättare regelverk'],ngm:['NGM','Nordic Growth Market, mest små tillväxtbolag'],spot:['Spotlight','Små och unga bolag med lättare regelverk']};
+const MK={large:'Large Cap',mid:'Mid Cap',small:'Small Cap',fn:'First North'};
+const MKT={all:['Alla aktier','Large, Mid och Small Cap samt First North'],large:['Large Cap','Nasdaq Stockholm, bolag över 1 miljard euro'],mid:['Mid Cap','Nasdaq Stockholm, 150 miljoner till 1 miljard euro'],small:['Small Cap','Nasdaq Stockholm, bolag under 150 miljoner euro'],fn:['First North','Nasdaqs tillväxtmarknad med lättare regelverk']};
 const SEC={'Financial Services':'Finans','Technology':'Teknik','Industrials':'Industri','Healthcare':'Hälsovård','Consumer Cyclical':'Sällanköp','Consumer Defensive':'Dagligvaror','Basic Materials':'Råvaror','Energy':'Energi','Real Estate':'Fastigheter','Utilities':'Kraft och vatten','Communication Services':'Kommunikation'};
 // nyckel: [namn, enhet, grupp, förklaring]
 const M={
@@ -37,7 +37,7 @@ eg1:['Vinsttillväxt senaste året','%','Tillväxt','Senaste bokslutsåret jämf
 sc:['Förändring antal aktier per år','%','Tillväxt','Minus betyder att bolaget köper tillbaka aktier. Högt plus betyder utspädning.'],
 dy:['Direktavkastning','%','Utdelning','Utdelningen i procent av aktiekursen.'],
 pay:['Utdelningsandel','%','Utdelning','Hur stor del av vinsten som delas ut. Över 100 är inte hållbart i längden.'],
-dyr:['Utdelningsår i rad','','Utdelning','Antal år i följd med utdelning, räknat högst fem år bakåt. För NGM och Spotlight räknas de senaste boksluten, oftast fyra.'],
+dyr:['Utdelningsår i rad','','Utdelning','Antal år i följd med utdelning, räknat högst fem år bakåt.'],
 hn:['Antal aktiehus','','Aktiehus','Hur många av dina valda aktiehus som gett råd eller riktkurs under perioden du valt.'],
 hk:['Andel köpråd','%','Aktiehus','Hur stor del av dina valda aktiehus som säger köp.'],
 hu:['Riktkurs mot kursen','%','Aktiehus','Snittet av dina valda aktiehus riktkurser jämfört med dagens kurs. Plus betyder att de tror på uppgång.'],
@@ -50,7 +50,7 @@ hi:['Avstånd till årshögsta','%','Kurs','Hur långt under årets högsta kurs
 m200:['Mot 200 dagars snitt','%','Kurs','Kursen jämfört med sitt eget snitt för 200 dagar. Plus betyder stigande trend.'],
 beta:['Beta','','Kurs','Hur mycket aktien svänger jämfört med börsen. 1 är som index.'],
 mc:['Börsvärde','mdkr','Storlek','Bolagets värde på börsen, i miljarder svenska kronor.'],
-liq:['Handel per dag','mnkr','Storlek','Hur mycket aktien brukar omsätta per dag, i miljoner kronor. Under 0,5 kan det vara svårt att köpa och sälja utan att påverka kursen. För NGM och Spotlight visas senaste dagens handel.']};
+liq:['Handel per dag','mnkr','Storlek','Hur mycket aktien brukar omsätta per dag, i miljoner kronor. Under 0,5 kan det vara svårt att köpa och sälja utan att påverka kursen.']};
 const r=(m,o,v)=>({m,o,v}),G='>=',L='<=';
 const CON=[
 ['Utdelning','Minst 3 % direktavkastning, utdelning minst fyra år i rad och en utdelningsandel under 80 %',[r('dy',G,3),r('dyr',G,4),r('pay',L,80)]],

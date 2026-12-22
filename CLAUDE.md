@@ -16,8 +16,11 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola` och en rad per egen algoritm.
 - `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`).
 
+## Listor
+- Appen har bara Large, Mid och Small Cap samt First North. NGM och Spotlight togs bort på användarens begäran.
+
 ## Aktuell kurs
-- `aktie-kurs` (kräver inloggning och rad i `aktie_access`) hämtar en akties kurs när aktiesidan öppnas eller användaren trycker på knappen. Yahoo för Nasdaq och First North, Avanza för NGM och Spotlight (Yahoos kurser där är gamla).
+- `aktie-kurs` (kräver inloggning och rad i `aktie_access`) hämtar en akties kurs när aktiesidan öppnas eller användaren trycker på knappen. Källa: Yahoo.
 - Kursen visas bara på aktiesidan och ändrar inte `stocks`.
 
 ## Daglig uppdatering

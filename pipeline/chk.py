@@ -3,7 +3,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     from houses import *
 import datetime as dt,bisect,statistics
 det={}
-for k in 'large mid small fn ngm spot'.split():
+for k in 'large mid small fn'.split():
     x=json.load(open(f'app/detail-{k}.json'))
     for o in (x if isinstance(x,list) else x.values()):det[o['s']]=o
 out=[]

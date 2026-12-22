@@ -1,5 +1,5 @@
 // Aktieanalys: hämtar aktuell kurs för en aktie. Bara konton i aktie_access.
-// Nasdaq och First North: Yahoo. NGM och Spotlight: Avanzas öppna lista, eftersom Yahoos kurser där kan vara månader gamla.
+// Källa: Yahoo.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -20,19 +20,6 @@ async function yahoo(s: string): Promise<Kurs | null> {
   const c = m.chartPreviousClose;
   return { px: m.regularMarketPrice, d1: m.regularMarketChangePercent ?? (c > 0 ? (m.regularMarketPrice / c - 1) * 100 : null), t: m.regularMarketTime };
 }
-const LISTA: Record<string, string[]> = { ngm: ['se.nsme', 'se.xngm'], spot: ['se.xsat'] };
-async function avanza(s: string, mk: string): Promise<Kurs | null> {
-  for (const v of LISTA[mk]) for (let f = 0, n = 1; f < n && f < 500; f += 100) {
-    const j = await get('https://www.avanza.se/_api/market-stock-filter/stocks', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ filter: { sectors: [], marketPlaces: [v] }, offset: f, limit: 100, sortBy: { field: 'name', order: 'asc' } }) });
-    n = j.totalNumberOfOrderbooks;
-    // samma omskrivning av kortnamnet som i pipeline/build.py
-    const r = j.stocks.find((x: { shortName: string }) => x.shortName.trim().replaceAll(' ', '-').replaceAll('.', '-') + '.ST' === s);
-    if (r) return r.lastPrice > 0 ? { px: r.lastPrice, d1: r.oneDayChangePercent == null ? null : r.oneDayChangePercent * 100, t: Math.floor(r.lastPriceUpdated / 1000) } : null;
-  }
-  return null;
-}
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (req.method !== 'POST') return out({ error: 'metod' }, 405);
@@ -40,10 +27,10 @@ Deno.serve(async (req) => {
   if (!user) return out({ error: 'nekad' }, 401);
   const { data: ok } = await sb.from('aktie_access').select('user_id').eq('user_id', user.id).maybeSingle();
   if (!ok) return out({ error: 'nekad' }, 403);
-  let s = '', mk = ''; try { ({ s, mk } = await req.json()); } catch { /* tomt */ }
+  let s = ''; try { ({ s } = await req.json()); } catch { /* tomt */ }
   if (typeof s !== 'string' || !/^[A-Z0-9-]{1,24}\.ST$/.test(s)) return out({ error: 'aktie' }, 400);
   try {
-    const k = Object.hasOwn(LISTA, mk) ? await avanza(s, mk) : await yahoo(s);
+    const k = await yahoo(s);
     return k ? out(k) : out({ error: 'saknas' }, 404);
   } catch (e) { console.error(String(e)); return out({ error: 'källan svarar inte' }, 502); }
 });

@@ -2,10 +2,9 @@ import json,glob,os,re,time,math,collections,datetime as dt
 fx=json.load(open('fx.json')) if os.path.exists('fx.json') else {}
 fx['SEK']=1.0
 sy=lambda t:t.strip().replace(' ','-').replace('.','-')+'.ST'
-LS={sy(r['t']):r['l'].replace('ngmm','ngm') for r in json.load(open('lists.json'))}
+LS={sy(r['t']):r['l'] for r in json.load(open('lists.json'))}
 AL={'ABB.ST':'ABBNz.ST','AZN.ST':'AZNl.ST','ERIC-B.ST':'ERIBR.ST','SAMPO-SEK.ST':'SAMPO-DKK.ST','SSAB-A.ST':'SSABAH.ST','SSAB-B.ST':'SSABBH.ST','TIETOS.ST':'TIETO.ST','BOOZT.ST':'BOOZT-DKK.ST'}
 for a,b in AL.items(): LS[a]=LS[b]
-AV={sy(r['shortName']):r for r in json.load(open('ngmspot.json'))}
 now=time.time()
 INV=set("INVE-B INVE-A INDU-A INDU-C LATO-B LUND-B KINV-B KINV-A SVOL-B SVOL-A ORES CRED-A BURE TRAC-B SPLTN VNV RATO-B RATO-A LINC FLAT-B NAXS HAV-B HAVS-B AJA-B VEFAB IDUN-B FLERIE COLLAX".split())
 def n(x): return x if isinstance(x,(int,float)) and math.isfinite(x) else None
@@ -17,13 +16,10 @@ def conv(v,a,b):
     if v is None or a not in fx or b not in fx: return None
     return v*fx[a]/fx[b]
 rows=[];det=collections.defaultdict(list);why=collections.Counter()
-for f in sorted(glob.glob('raw/*.json'))+[s for s in AV if not os.path.exists(f'raw/{s}.json')]:
-    d=json.load(open(f)) if f[:4]=='raw/' else dict(q=dict(symbol=f,mk='se'),i={},ts=[],v2={},ch=dict(meta={}));q,i=d['q'],d['i'];s=q['symbol'];mk=q['mk']
+for f in sorted(glob.glob('raw/*.json')):
+    d=json.load(open(f));q,i=d['q'],d['i'];s=q['symbol'];mk=q['mk']
     if q['mk']!='se' or s not in LS: why['ej svensk lista '+(s if q['mk']=='se' else '')]+=1;continue
-    mk=LS[s];av=AV.get(s)
-    if av:
-        i=dict(i,currency=av['currency'],currentPrice=av['lastPrice'],marketCap=av.get('marketCap'),longName=i.get('longName') or av['name'],dividendYield=(av.get('directYield') or 0)*100,averageVolume=av['totalVolumeTraded'],quoteType='EQUITY',previousClose=None,regularMarketPreviousClose=None,beta=None,fiftyTwoWeekHigh=None,twoHundredDayAverage=None,forwardPE=None)
-        d['ch']=dict(meta=dict(currency=av['currency'],regularMarketTime=av['lastPriceUpdated']/1000),indicators=dict(quote=[{}]))
+    mk=LS[s]
     if not d.get('ch') or (i.get('quoteType') not in(None,'EQUITY')): why['ej aktie']+=1;continue
     co=i.get('country')
     if mk=='de' and co!='Germany': why['utl']+=1;continue
@@ -106,9 +102,8 @@ for f in sorted(glob.glob('raw/*.json'))+[s for s in AV if not os.path.exists(f'
     except Exception: pass
     r=d['ch'];ad=(r['indicators'].get('adjclose') or [{}])[0].get('adjclose') or [];cl_=r['indicators']['quote'][0].get('close') or [];ts=r.get('timestamp') or []
     ser=[(t,x) for t,x in zip(ts,cl_) if x];aj=[(t,x) for t,x in zip(ts,ad) if x]
-    if len(ser)<2 and not av: why['kort kurs']+=1;continue
+    if len(ser)<2: why['kort kurs']+=1;continue
     def ret(days):
-        if av: return pc(n(av.get({91:'threeMonthsChangePercent',182:'sixMonthsChangePercent',365:'oneYearChangePercent'}[days])))
         t0=ser[-1][0]-days*86400
         if ser[0][0]>t0+10*86400:return None
         b=min(ser,key=lambda z:abs(z[0]-t0))[1];return (px/b-1)*100
@@ -119,13 +114,8 @@ for f in sorted(glob.glob('raw/*.json'))+[s for s in AV if not os.path.exists(f'
     # forwardEps kan ligga i bokslutsvalutan: använd bara när valutorna är samma
     if fc!=cc: fpe=None
     base=s.split('.')[0]
-    if av:
-        dyr=0
-        for z in reversed(H('CashDividendsPaid')):
-            if z: dyr+=1
-            else: break
     o=dict(s=s,n=(i.get('longName') or q.get('longName') or q.get('shortName') or s).replace(' (publ)','').replace(' (publ.)','').strip(),mk=mk,sec=i.get('sector') or '',ind=i.get('industry') or '',cur='GBp' if minor else cur,px=rd(px,5 if px<.1 else 3 if px<10 else 2),inv=1 if base in INV else 0,fc=fc,yr=[y[:7] for y in yr],
-      d1=rd(pc(av.get('oneDayChangePercent'))) if av else rd(pc(px/pcl-1)) if pcl else None,m3=rd(ret(91)),m6=rd(ret(182)),y1=rd(ret(365)),tr5=rd(tr),
+      d1=rd(pc(px/pcl-1)) if pcl else None,m3=rd(ret(91)),m6=rd(ret(182)),y1=rd(ret(365)),tr5=rd(tr),
       hi=rd(pc(px/hi-1)) if hi else None,m200=rd(pc(px/m200-1)) if m200 else None,
       mc=rd(mS/1e9,3 if mS<1e10 else 2),liq=rd(conv((n(i.get('averageVolume')) or 0)*px/(100 if minor else 1),cc,'SEK')/1e6,3),pe=rd(pe),fpe=rd(fpe),pb=rd(div(mF,pos(Q))),ps=rd(div(mF,R)) if not fin else None,evebit=rd(div(ev,pos(E))) if not fin and ev>0 else None,ey=rd(pc(div(E,ev))) if not fin and ev>0 and E is not None else None,
       peg=rd(div(pe,pos(g))),fcfy=rd(pc(div(F,mF))) if not fin else None,
@@ -161,15 +151,11 @@ W('stocks.json',R)
 for m,l in det.items(): W(f'detail-{m}.json',[x for x in l if x['s'] in keep])
 import statistics as S_
 pp={x['s']:x for l in det.values() for x in l};W1=7*86400;IX=[]
-for m in ['all','large','mid','small','fn','ngm','spot']:
+for m in ['all','large','mid','small','fn']:
     l=[o for o in R if m in('all',o['mk'])];g=[]
     y1=round(S_.median(o['y1'] for o in l if o['y1'] is not None),2)
     base_=dict(mk=m,d1=round(S_.median(o['d1'] for o in l if o['d1'] is not None),2),n=len(l),mc=round(sum(o['mc'] or 0 for o in l)),up=sum((o['d1'] or 0)>0 for o in l),dn=sum((o['d1'] or 0)<0 for o in l))
     if m=='all': z=json.load(open('idx2.json'))['all'];IX.append(dict(base_,y1=y1,t=z['t'],p=z['p']));print(m,len(l),y1);continue
-    if m in('ngm','spot'):
-        K=[(182,'sixMonthsChangePercent'),(91,'threeMonthsChangePercent'),(30,'oneMonthChangePercent'),(7,'oneWeekChangePercent')];vv=[AV[o['s']] for o in l];vv=[v for v in vv if v.get('oneYearChangePercent') is not None and all(v.get(k) is not None and v[k]>-1 for _,k in K)]
-        p=[100]+[round(S_.median((1+v['oneYearChangePercent'])/(1+v[k])*100 for v in vv),2) for _,k in K]+[round(S_.median((1+v['oneYearChangePercent'])*100 for v in vv),2)]
-        IX.append(dict(base_,y1=round(p[-1]-100,2),t=[int(now-x*86400) for x in(365,182,91,30,7,0)],p=p));print(m,len(l),len(vv),p);continue
     end=max(pp[o['s']]['t0']+(len(pp[o['s']]['p'])-1)*W1 for o in l);end=min(end,int(now));T_=[end-W1*k for k in range(52,-1,-1)]
     for o in l:
         d=pp[o['s']];p=d['p'];ix=[(t-d['t0'])/W1 for t in T_]
