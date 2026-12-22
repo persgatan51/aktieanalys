@@ -21,6 +21,6 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 
 ## Android (apk)
 - `android/` bygger ett skal (Trusted Web Activity) som öppnar https://aktieanalys-nine.vercel.app i helskärm via Chrome. Innehållet kommer från webben, så apk:n behöver bara byggas om när adress, namn eller ikon ändras. Höj då `versionCode`.
-- Färdig fil: `aktieanalys.apk` i roten, laddas ner från appens adress. `.well-known/assetlinks.json` knyter apk:n till webbplatsen med nyckelns fingeravtryck.
+- Färdig fil: `android/aktieanalys.apk`. När den ändras lägger `android.yml` upp den under Releases (taggen `app`), samma upplägg som Elkoll. `/aktieanalys.apk` på webben leder dit. `.well-known/assetlinks.json` knyter apk:n till webbplatsen med nyckelns fingeravtryck.
 - Signeringsnyckeln finns INTE i repot (det är offentligt). Användaren har den som fil. Utan samma nyckel går en ny apk inte att installera över den gamla.
 - Bygg: `AKTIE_KEYSTORE=… AKTIE_KEYPASS=… gradle :app:assembleRelease` i `android/`.

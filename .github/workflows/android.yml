@@ -1,0 +1,25 @@
+name: Android-app
+# Lägger upp den signerade apk:n som nedladdning under Releases, som i Elkoll.
+# Den byggs och signeras utanför GitHub, eftersom repot är offentligt och nyckeln inte får ligga här.
+on:
+  push:
+    branches: [main]
+    paths: ['android/aktieanalys.apk', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lägg upp apk som nedladdning
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          N="Senaste versionen av Aktieanalys. Ladda ner aktieanalys.apk på telefonen och installera. Kräver Android och Chrome."
+          if gh release view app >/dev/null 2>&1; then
+            gh release upload app android/aktieanalys.apk --clobber
+            gh release edit app --notes "$N"
+          else
+            gh release create app android/aktieanalys.apk --title "Android-app" --notes "$N"
+          fi
