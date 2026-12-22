@@ -21,6 +21,7 @@ r=[a[s]['px']/b[s]['px'] for s in both if b[s]['px']];need(.8<st.median(r)<1.25,
 hop=[(s,b[s]['px'],a[s]['px']) for s in both if not .4<a[s]['px']/b[s]['px']<2.5];need(len(hop)<=12,f'stora kurshopp {len(hop)}: {hop[:8]}')
 w=[s for s in both if a[s]['mc'] and b[s]['mc'] and not .33<a[s]['mc']/b[s]['mc']/(a[s]['px']/b[s]['px'])<3];need(len(w)<=15,f'börsvärde i otakt med kursen {len(w)}: {w[:8]}')
 det={o['s'] for f in glob.glob('app/detail-*.json') for o in J(f)};need(set(a)<=det,'detaljer finns för alla aktier')
+nw=[x for f in glob.glob('app/detail-*.json') for o in J(f) for x in o.get('nw',[])];need(all(len(x) in(5,6) and all(isinstance(z,str) and z for z in x[:5]) for x in nw),f'nyheter {len(nw)}')
 M=J('app/meta.json');need(M['date']==dt.date.today().isoformat() and M['fx'].get('EUR',0)>5,'datum och växelkurs')
 need(len(J('app/markets.json'))==1+len(LISTOR),'markets')
 if bad:print('\nSTOPP, inget får laddas upp:',bad);raise SystemExit(1)
@@ -39,6 +40,7 @@ def ti(n,p):
     q=[abs((1-a[s]['px']/x['c'])*100) for s,x in n['c'].items()];return len(n['c'])>=.8*len(p['c']) and max(q)<95 and all(x['h'] for x in n['c'].values()),f"investmentbolag {len(n['c'])} (förut {len(p['c'])})"
 opt('algoritmer.json',lambda n,p:(len(n)>=5 and all(x['id'] and x['name'] and x['rules'] for x in n),f'algoritmer {len(n)}'))
 opt('linjer.json',lambda n,p:(len(n)>=.8*len(S) and set(n)<=set(a) and all(6<=len(v)<=14 and all(0<=x<=99 for x in v) for v in n.values()),f'kurslinjer {len(n)}'))
+opt('nyheter.json',lambda n,p:(len(n['namn'])>=.9*len(p['namn']) and len(n['namn'])>500 and all(set(v)<=set(a) for v in n['namn'].values()),f"nyheter, bolag {len(n['namn'])} (förut {len(p['namn'])})"))
 opt('houses.json',th);opt('inv.json',ti)
 for f in ut:shutil.copy('app/'+f,'ut/'+f)
 print('\nGODKÄNT:',' '.join(sorted(ut)))
