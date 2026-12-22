@@ -18,3 +18,9 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - `.github/workflows/uppdatera.yml` kör `pipeline/run.sh` på vardagar, `check.py` jämför med förra versionen och `upload.py` skickar godkända filer till `aktie-ingest`.
 - Ändra inte gränserna i `check.py` för att få en körning godkänd.
 - `aktie-ingest` godkänner bara GitHubs OIDC-token från det här repots `main`. Byter repot namn måste `REPO` i funktionen ändras.
+
+## Android (apk)
+- `android/` bygger ett skal (Trusted Web Activity) som öppnar https://aktieanalys-nine.vercel.app i helskärm via Chrome. Innehållet kommer från webben, så apk:n behöver bara byggas om när adress, namn eller ikon ändras. Höj då `versionCode`.
+- Färdig fil: `aktieanalys.apk` i roten, laddas ner från appens adress. `.well-known/assetlinks.json` knyter apk:n till webbplatsen med nyckelns fingeravtryck.
+- Signeringsnyckeln finns INTE i repot (det är offentligt). Användaren har den som fil. Utan samma nyckel går en ny apk inte att installera över den gamla.
+- Bygg: `AKTIE_KEYSTORE=… AKTIE_KEYPASS=… gradle :app:assembleRelease` i `android/`.

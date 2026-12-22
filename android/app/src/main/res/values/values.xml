@@ -1,0 +1,5 @@
+<resources>
+  <color name="bar">#FFFFFF</color><color name="bar_dark">#0F1217</color><color name="blue">#0B4F8A</color>
+  <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://aktieanalys-nine.vercel.app\"}}]</string>
+  <style name="Launch" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/blue</item><item name="android:windowIsTranslucent">false</item></style>
+</resources>
