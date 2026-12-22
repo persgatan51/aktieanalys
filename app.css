@@ -49,3 +49,5 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:10px;padding:7
 
 [hidden]{display:none!important}.login{max-width:380px;margin:24px auto}.login form{display:grid;gap:6px;margin:20px 0 12px}.login label{margin-top:8px}.login button.pri{margin-top:14px}
 header{padding-top:calc(12px + env(safe-area-inset-top))}footer{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+/* Äldre Chrome och Safari saknar light-dark(): använd det ljusa utseendet */
+@supports not (color:light-dark(#000,#fff)){:root{color-scheme:light;--bg:#fff;--ink:#10131a;--mut:#59606e;--line:#d9dde4;--up:#0b4f8a;--dn:#c1121f;--mark:#1763a6;--soft:#eaf1f8;--btn:#0b4f8a}input,select,button,textarea{border-color:#8a92a0}button.pri,button.on{border-color:var(--btn)}}
