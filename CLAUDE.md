@@ -8,9 +8,9 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Version: `APP_VERSION` i `cloud.js`, `v` i `version.json` och `CACHE` i `sw.js` har samma nummer och höjs vid varje ändring av appen. Skriv vad som är nytt i `notes`. Jobbet "Versionskoll" kontrollerar det.
 - Nya filer ska in i `SHELL` i `sw.js`.
 - Utseende: `localStorage.tema` (`light`/`dark`, saknas = som telefonen) sätter `data-theme`. Använd bara färgvariablerna i `app.css`. Typsnittet Figtree ligger i `fonts/`.
-- Navigering: fyra flikar längst ner (Hem, Mina aktier, Upptäck, Skola), övriga sidor har en tillbakaknapp. `FLIK` och `TOPP` i `app.js` styr det. Skärmbredd under 700 px (`MOB`) ger listor (`rad()`), bredare ger tabeller.
+- Navigering: fyra flikar längst ner (Hem, Mina innehav, Upptäck, Skola), övriga sidor har en tillbakaknapp. `FLIK` och `TOPP` i `app.js` styr det. Skärmbredd under 700 px (`MOB`) ger listor (`rad()`), bredare ger tabeller.
 - Omdesignen byggs i tre steg enligt godkända skisser: 1 meny, stil och listor (version 7), 2 aktiesidan (version 8), 3 Hem och Mina aktier (version 9).
-- Hem visar börserna (`vMarkets`, även `#marknader`). Mina aktier visar portföljerna (`vPort`): summan, varje portfölj, kurvan, alla innehav och nytt om aktierna (`nytt()`: bolagens nyheter och aktiehusens råd två veckor bakåt, rådet ska alltid stå med). Så vill användaren ha det. En portfölj öppnas på `#portfolj~id`. En värdekurva får bara bygga på sparade värden, aldrig räknas ut bakåt.
+- Hem visar börserna (`vMarkets`, även `#marknader`). Mina innehav visar portföljerna (`vPort`), med flikarna Äger, Bevakar och Pension: summan, varje portfölj, kurvan, alla innehav och nytt om aktierna (`nytt()`: bolagens nyheter och aktiehusens råd två veckor bakåt, rådet ska alltid stå med). Så vill användaren ha det. En portfölj öppnas på `#portfolj~id`. En värdekurva får bara bygga på sparade värden, aldrig räknas ut bakåt.
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
 
 - Aktiesidan (`vStock`) visar det viktigaste. Resten ligger på undersidor, `#aktie-X~nyckeltal`, `~bokslut`, `~om`, `~algoritmer`, `~rad` och `~innehav` (`DEL`, `vDel`). Det ska alltid synas på aktiesidan om någon algoritm passar. `fragor()` ger de fyra svaren under "Så ser bolaget ut": jämförelse med mitten av branschen, egna svar för banker och investmentbolag, och uppgift som saknas ska sägas rent ut.
@@ -20,7 +20,15 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Raden `varde` skrivs bara av `aktie_spara_varde()` (schemat `aktie-varde`, vardagskvällar när börsen har handlat): `[dag, värde, betalat, {portfölj:[värde, betalat]}]`. Appen läser den och ritar kurvan (`kurva`, `ritaKurva`) från tre sparade kvällar. Uträkningen ska ge samma svar som `calcP()`.
 - Aktien väljs i en egen förslagslista (`#psl`), inte `datalist`: telefonens inbyggda låg kvar när man ångrade sig.
 
+## Fonder och pension
+- `pipeline/fonder.py` hämtar Avanzas öppna fondlista och Pensionsmyndighetens fondtorg (öppna adresser, inga nycklar) samtidigt som aktierna. Raderna `fonder` och `ppm` är listor med kolumnnamn i `k`, `fond-0`..`fond-7` (id modulo 8) och `fond-p` är innehav och beskrivning. `aktie_spara_varde()` läser kolumn 0, 12 och 13 i `fonder`: ändra inte ordningen.
+- En fond ligger i `port` och `watch` precis som en aktie, med `s` = `f:<id>`, `q` = andelar och `p` = betalat per andel. Användaren skriver värde och insatt belopp i kronor. PPM-fonder har id `p<nummer>`, ligger i raden `pension` (`{list, namn}`, en del per person) och räknas aldrig in i det totala värdet. Så vill användaren ha det.
+- `jf` är gruppen fonden jämförs med. `fondfragor()` ger fyra svar (avgift, utveckling, risk, spridning), `betyg()` väger ihop dem, `basta()` är listan. Fonder prövas aldrig mot aktiernas algoritmer.
+- AP7 Såfa till och med 55 år följer AP7 Aktiefond. Från 56 år (`p100010g`) finns ingen dagskurs, så värdet står still tills det skrivs om.
+- Fondernas kurs är en dag gammal. Därför gäller dagens ändring bara aktierna.
+
 ## Skolans ämnen
+- Lektioner med `fond:1` gäller fonder: de prövas i `skolfond()` och visas inte på aktiesidan.
 - `amne(id,o)` prövar en aktie mot en lektions tumregler. `skolkort` visar alla ämnen på aktiesidan, `skolmot` visar portföljerna eller de bevakade i lektionen, `pfamne` det som gäller hela portföljen. Gränserna ska vara de som lektionen lär ut. Priset tas från `fragor()`, så att sidan aldrig säger emot sig själv.
 
 ## Nyheter
@@ -31,8 +39,8 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 ## Supabase
 - Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionerna `aktie-ingest` och `aktie-kurs`, schemat `aktie-kurser` och nyckeln `aktie_cron` i valvet.
 - `aktie_access`: konton som får använda appen (läggs till med service role). Inloggningen delas med PT-kingen, därför räcker det inte att vara inloggad.
-- `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola` och en rad per egen algoritm.
-- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`, `algoritmer`, `linjer`, `nyheter`, `nyheter-nu`). `linjer` är de små kurslinjerna i listorna, från `pipeline/linjer.js`. En ny fil måste läggas till i `NAMES` i `aktie-ingest` innan den skickas.
+- `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola`, `pension` och en rad per egen algoritm.
+- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`, `algoritmer`, `linjer`, `nyheter`, `nyheter-nu`, `fonder`, `ppm`, `fond-*`). `linjer` är de små kurslinjerna i listorna, från `pipeline/linjer.js`. En ny fil måste läggas till i `NAMES` i `aktie-ingest` innan den skickas.
 
 ## Listor
 - Appen har bara Large, Mid och Small Cap samt First North. NGM och Spotlight togs bort på användarens begäran.
