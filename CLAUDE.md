@@ -20,6 +20,9 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Raden `varde` skrivs bara av `aktie_spara_varde()` (schemat `aktie-varde`, vardagskvällar när börsen har handlat): `[dag, värde, betalat, {portfölj:[värde, betalat]}]`. Appen läser den och ritar kurvan (`kurva`, `ritaKurva`) från tre sparade kvällar. Uträkningen ska ge samma svar som `calcP()`.
 - Aktien väljs i en egen förslagslista (`#psl`), inte `datalist`: telefonens inbyggda låg kvar när man ångrade sig.
 
+## Skolans ämnen
+- `amne(id,o)` prövar en aktie mot en lektions tumregler. `skolkort` visar alla ämnen på aktiesidan, `skolmot` visar portföljerna eller de bevakade i lektionen, `pfamne` det som gäller hela portföljen. Gränserna ska vara de som lektionen lär ut. Priset tas från `fragor()`, så att sidan aldrig säger emot sig själv.
+
 ## Nyheter
 - Bolagens egna besked från Nasdaqs öppna flöde (`api.news.eu.nasdaq.com`). Bara rubrik, datum och länk sparas. Nasdaqs villkorssida gick inte att läsa när det byggdes: håll hämtningen liten och visa inte flödet öppet utan inloggning.
 - Kvällen: `pipeline/nyheter.mjs` lägger de senaste i `detail-*` (`nw`) och kopplingen bolagsnamn till aktie i `nyheter`. Namn som inte går att koppla läggs i `HAND`.
