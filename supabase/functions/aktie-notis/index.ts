@@ -10,7 +10,7 @@ const out = (b: unknown, status = 200) => new Response(JSON.stringify(b), { stat
 const must = <T>({ data, error }: { data: T; error: unknown }) => { if (error) throw error; return data; };
 // deno-lint-ignore no-explicit-any
 type Any = any;
-const RESERV = new Set(['watch', 'skola', 'port', 'hus', 'notiser', 'mal', 'senaste', 'varde']);
+const RESERV = new Set(['watch', 'skola', 'port', 'hus', 'notiser', 'mal', 'senaste', 'varde', 'pension']);
 const TILLATNA = /(^|\.)(googleapis\.com|mozilla\.com|windows\.com|push\.apple\.com)$/;
 
 async function vapid() {

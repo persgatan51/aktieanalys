@@ -1,15 +1,18 @@
 #!/bin/bash
 # Hämtar allt på nytt och bygger appens datafiler i ./app. Körs i en egen mapp.
-cd "$(dirname "$0")" && mkdir -p app
+cd "$(dirname "$0")" && mkdir -p app && rm -f fonder.ok
 python3 -c "import yfinance,curl_cffi" 2>/dev/null || pip install -q yfinance curl_cffi
 node lists.js || { sleep 20; node lists.js; } || exit 1
 python3 pl.py > pl.log 2>&1 & python3 ibf.py > ibf.log 2>&1 &
+python3 fonder.py > fonder.log 2>&1 && touch fonder.ok &
 python3 fetch.py 2>&1 | tee fetch.log
 python3 fill.py 2>/dev/null
 wait
 python3 build.py > build.log 2>&1 || { echo FEL build; tail -5 build.log; exit 1; }
 python3 hbuild.py > hbuild.log 2>&1 || { echo FEL hbuild; tail -5 hbuild.log; }
 python3 ibuild.py > ibuild.log 2>&1 || { echo FEL ibuild; tail -5 ibuild.log; }
+# fonderna hämtas samtidigt som aktierna. Ny tid på filerna, så att check.py ser att de är från samma körning
+[ -f fonder.ok ] && touch app/fonder.json app/ppm.json app/fond-*.json || { echo FEL fonder; tail -5 fonder.log; }
 node algoritmer.js || echo FEL algoritmer
 node linjer.js || echo FEL linjer
 node nyheter.mjs || echo FEL nyheter

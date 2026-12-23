@@ -42,5 +42,11 @@ opt('algoritmer.json',lambda n,p:(len(n)>=5 and all(x['id'] and x['name'] and x[
 opt('linjer.json',lambda n,p:(len(n)>=.8*len(S) and set(n)<=set(a) and all(6<=len(v)<=14 and all(0<=x<=99 for x in v) for v in n.values()),f'kurslinjer {len(n)}'))
 opt('nyheter.json',lambda n,p:(len(n['namn'])>=.9*len(p['namn']) and len(n['namn'])>500 and all(set(v)<=set(a) for v in n['namn'].values()),f"nyheter, bolag {len(n['namn'])} (förut {len(p['namn'])})"))
 opt('houses.json',th);opt('inv.json',ti)
+def tf(n,p):
+    i=n['k'].index('nav');g={r[0]:r[i] for r in p['f']};q=[r[i]/g[r[0]] for r in n['f'] if r[i] and g.get(r[0])];m=st.median(q) if q else 0;v=sum(1 for r in n['f'] if r[i])
+    return len(n['f'])>=.9*len(p['f']) and v>=.9*len(n['f']) and .85<m<1.15 and n['d']>=p['d'] and all(len(r)==len(n['k']) for r in n['f']),f"fonder {len(n['f'])} (förut {len(p['f'])}), kursändring i mitten {m:.3f}"
+def td(n,p):return len(n)>=.9*len(p) and sum(1 for x in n.values() if x['h'])>=.9*len(n),f"fonddetaljer {len(n)} (förut {len(p)})"
+opt('fonder.json',tf);opt('ppm.json',tf)
+for x in [*range(8),'p']:opt(f'fond-{x}.json',td)
 for f in ut:shutil.copy('app/'+f,'ut/'+f)
 print('\nGODKÄNT:',' '.join(sorted(ut)))
