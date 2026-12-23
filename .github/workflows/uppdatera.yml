@@ -52,6 +52,6 @@ jobs:
         run: |
           bash run.sh > run.log 2>&1 || true
           grep -E '^(BYGGT|FEL)' run.log || { tail -40 run.log; exit 1; }
-          grep -q BYGGT run.log
+          grep -q BYGGT run.log || { tail -40 run.log; exit 1; }
       - name: Kontrollera och spara
         run: python3 check.py && python3 upload.py put ut
