@@ -54,7 +54,13 @@ for c in 'USD EUR GBP NOK DKK CHF CAD JPY CNY AUD PLN HKD INR BRL ISK SGD'.split
         try:fx[c]=fx['USD']/float(yf.Ticker(c+'=X').history(period='5d').Close.dropna().iloc[-1])
         except Exception:print('valuta saknas',c)
 json.dump(fx,open('fx.json','w'))
-c=D.get(U+'v8/finance/chart/^OMXSPI',params=dict(range='1y',interval='1d')).json()['chart']['result'][0]
+# utan börsindex stannar build.py, så försök flera gånger
+for a in range(5):
+    try:c=D.get(U+'v8/finance/chart/^OMXSPI',params=dict(range='1y',interval='1d')).json()['chart']['result'][0];break
+    except Exception as e:
+        print('index, försök',a+1,repr(e)[:120])
+        if a==4:raise
+        time.sleep(10*(a+1))
 p=[(t,x) for t,x in zip(c['timestamp'],c['indicators']['quote'][0]['close']) if x]
 json.dump(dict(all=dict(t=[a for a,_ in p],p=[round(b,2) for _,b in p])),open('idx2.json','w'))
 bad={k:v for k,v in err.items() if not os.path.exists(f'raw/{k}.json')}
