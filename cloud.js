@@ -1,6 +1,6 @@
 /* Inloggning och lagring i Supabase. Laddas före app.js.
    app.js använder window.aktieLoad(fil) för siffrorna och window.claude.use('db'|'user') för det egna. */
-const APP_VERSION = 9;   // samma nummer i version.json och CACHE i sw.js
+const APP_VERSION = 10;   // samma nummer i version.json och CACHE i sw.js
 (() => {
   const sb = window.__SB__ || window.supabase.createClient(window.AKTIE.URL, window.AKTIE.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   const $ = q => document.querySelector(q);

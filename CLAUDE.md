@@ -15,6 +15,11 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 
 - Aktiesidan (`vStock`) visar det viktigaste. Resten ligger på undersidor, `#aktie-X~nyckeltal`, `~bokslut`, `~om`, `~algoritmer`, `~rad` och `~innehav` (`DEL`, `vDel`). Det ska alltid synas på aktiesidan om någon algoritm passar. `fragor()` ger de fyra svaren under "Så ser bolaget ut": jämförelse med mitten av branschen, egna svar för banker och investmentbolag, och uppgift som saknas ska sägas rent ut.
 
+## Portföljer
+- Raden `port` i `aktie_docs`: `{list:[{s,q,p,k}], namn:[{id,n}]}`. `k` är portföljens id, den första heter `min`. `vald()` är tom när alla visas ihop. `ihop()` slår ihop samma aktie från flera portföljer.
+- Raden `varde` skrivs bara av `aktie_spara_varde()` (schemat `aktie-varde`, vardagskvällar när börsen har handlat): `[dag, värde, betalat, {portfölj:[värde, betalat]}]`. Appen läser den och ritar kurvan (`kurva`, `ritaKurva`) från tre sparade kvällar. Uträkningen ska ge samma svar som `calcP()`.
+- Aktien väljs i en egen förslagslista (`#psl`), inte `datalist`: telefonens inbyggda låg kvar när man ångrade sig.
+
 ## Nyheter
 - Bolagens egna besked från Nasdaqs öppna flöde (`api.news.eu.nasdaq.com`). Bara rubrik, datum och länk sparas. Nasdaqs villkorssida gick inte att läsa när det byggdes: håll hämtningen liten och visa inte flödet öppet utan inloggning.
 - Kvällen: `pipeline/nyheter.mjs` lägger de senaste i `detail-*` (`nw`) och kopplingen bolagsnamn till aktie i `nyheter`. Namn som inte går att koppla läggs i `HAND`.

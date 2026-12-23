@@ -90,8 +90,8 @@ export function veckobrev(port, watch, by, D, fx, stamp) {
   const P = (port || []).map(x => ({ x, r: v(x.s), k: by[x.s]?.cur === 'SEK' ? 1 : fx?.[by[x.s]?.cur] })).filter(z => z.r && z.k && z.x.q > 0), W = [...new Set(watch)].filter(s => !P.some(z => z.x.s === s)).map(v).filter(Boolean).sort((a, b) => Math.abs(b.w) - Math.abs(a.w)), rader = [];
   let titel = 'Veckan för dina bevakade aktier';
   if (P.length) {
-    const nu = P.reduce((a, z) => a + z.x.q * z.k * by[z.x.s].px, 0), da = P.reduce((a, z) => a + z.x.q * z.k * z.r.f, 0), w = (nu / da - 1) * 100; titel = `Din portfölj ${proc(w)} i veckan`;
-    const L = P.map(z => z.r).sort((a, b) => b.w - a.w); if (L.length > 1) rader.push(`Bäst: ${L[0].n} ${proc(L[0].w)}`, `Sämst: ${L.at(-1).n} ${proc(L.at(-1).w)}`); else rader.push(`${L[0].n} ${proc(L[0].w)}`);
+    const nu = P.reduce((a, z) => a + z.x.q * z.k * by[z.x.s].px, 0), da = P.reduce((a, z) => a + z.x.q * z.k * z.r.f, 0), w = (nu / da - 1) * 100; titel = `${new Set(P.map(z => z.x.k || 'min')).size > 1 ? 'Dina portföljer' : 'Din portfölj'} ${proc(w)} i veckan`;
+    const L = [...new Map(P.map(z => [z.x.s, z.r])).values()].sort((a, b) => b.w - a.w); if (L.length > 1) rader.push(`Bäst: ${L[0].n} ${proc(L[0].w)}`, `Sämst: ${L.at(-1).n} ${proc(L.at(-1).w)}`); else rader.push(`${L[0].n} ${proc(L[0].w)}`);
   }
   if (W.length) rader.push(`${P.length ? 'Mest rörelse bland bevakade' : 'Mest rörelse'}: ${W.slice(0, 3).map(r => `${r.n} ${proc(r.w)}`).join(', ')}`);
   return rader.length ? { title: titel, body: rader.join('\n'), url: P.length ? '/#portfolj' : '/#bevakning', tag: 'vecka' } : null;
