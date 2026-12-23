@@ -3,6 +3,7 @@ name: Daglig uppdatering
 on:
   schedule:
     - cron: '23 18 * * 1-5'
+    # Supabase startar hämtningen (schemat aktie-kvall). Tiderna här är reserv.
     # Reservtider: GitHub hoppar ibland över eller försenar scheman. De gör inget om kvällens hämtning redan har lyckats.
     - cron: '11 20 * * 1-5'
     - cron: '41 21 * * 1-5'
@@ -21,8 +22,10 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           n=0
+          # kvällen börjar 17.00 UTC. GitHubs schema kan komma flera timmar för sent, även efter midnatt
+          D=$(date -u +%F); [ "$(date -u +%H)" -lt 17 ] && D=$(date -u -d yesterday +%F)
           if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/uppdatera.yml/runs?status=success&created=%3E%3D$(date -u +%F)T17:00:00Z" -q '[.workflow_runs[]|select(.run_attempt>0)]|length')
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/uppdatera.yml/runs?status=success&created=%3E%3D${D}T17:00:00Z" -q '[.workflow_runs[]|select(.run_attempt>0)]|length')
           fi
           echo "lyckade hämtningar i kväll: $n"; [ "$n" = 0 ] && echo kor=ja >> "$GITHUB_OUTPUT" || echo kor=nej >> "$GITHUB_OUTPUT"
   uppdatera:

@@ -44,6 +44,7 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 
 ## Daglig uppdatering
 - `.github/workflows/uppdatera.yml` kör `pipeline/run.sh` på vardagar, `check.py` jämför med förra versionen och `upload.py` skickar godkända filer till `aktie-ingest`.
+- Supabase startar hämtningen (`aktie_starta_hamtning()`, schemana `aktie-kvall` och `aktie-kvall-reserv`), eftersom GitHubs eget schema kom flera timmar för sent. Nyckeln `aktie_github` ligger i valvet: en token för bara det här repot med Actions läs och skriv. Saknas den startas inget, och då finns bara GitHubs schema.
 - Ändra inte gränserna i `check.py` för att få en körning godkänd.
 - `aktie-ingest` godkänner bara GitHubs OIDC-token från det här repots `main`. Byter repot namn måste `REPO` i funktionen ändras.
 
