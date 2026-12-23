@@ -1,9 +1,8 @@
 {
-  "v": 10,
+  "v": 11,
   "date": "2026-12-23",
   "notes": [
-    "Flera portföljer, till exempel en för varje barn",
-    "Portföljens värde sparas varje vardagskväll",
-    "Listan med aktier försvinner när du ångrar dig"
+    "Hem visar börserna",
+    "Mina aktier visar dina portföljer och nytt om aktierna"
   ]
 }

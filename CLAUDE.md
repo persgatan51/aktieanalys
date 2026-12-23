@@ -10,13 +10,13 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Utseende: `localStorage.tema` (`light`/`dark`, saknas = som telefonen) sätter `data-theme`. Använd bara färgvariablerna i `app.css`. Typsnittet Figtree ligger i `fonts/`.
 - Navigering: fyra flikar längst ner (Hem, Mina aktier, Upptäck, Skola), övriga sidor har en tillbakaknapp. `FLIK` och `TOPP` i `app.js` styr det. Skärmbredd under 700 px (`MOB`) ger listor (`rad()`), bredare ger tabeller.
 - Omdesignen byggs i tre steg enligt godkända skisser: 1 meny, stil och listor (version 7), 2 aktiesidan (version 8), 3 Hem och Mina aktier (version 9).
-- Hem (`vHem`): värde, nytt om ägda och bevakade aktier (bolagens nyheter och aktiehusens råd två veckor bakåt, rådet ska alltid stå med), störst rörelse, nästa lektion och börsen. Utan sparade aktier visas en välkomst. Börserna ligger på `#marknader`. En värdekurva får bara bygga på sparade värden, aldrig räknas ut bakåt.
+- Hem visar börserna (`vMarkets`, även `#marknader`). Mina aktier visar portföljerna (`vPort`): summan, varje portfölj, kurvan, alla innehav och nytt om aktierna (`nytt()`: bolagens nyheter och aktiehusens råd två veckor bakåt, rådet ska alltid stå med). Så vill användaren ha det. En portfölj öppnas på `#portfolj~id`. En värdekurva får bara bygga på sparade värden, aldrig räknas ut bakåt.
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
 
 - Aktiesidan (`vStock`) visar det viktigaste. Resten ligger på undersidor, `#aktie-X~nyckeltal`, `~bokslut`, `~om`, `~algoritmer`, `~rad` och `~innehav` (`DEL`, `vDel`). Det ska alltid synas på aktiesidan om någon algoritm passar. `fragor()` ger de fyra svaren under "Så ser bolaget ut": jämförelse med mitten av branschen, egna svar för banker och investmentbolag, och uppgift som saknas ska sägas rent ut.
 
 ## Portföljer
-- Raden `port` i `aktie_docs`: `{list:[{s,q,p,k}], namn:[{id,n}]}`. `k` är portföljens id, den första heter `min`. `vald()` är tom när alla visas ihop. `ihop()` slår ihop samma aktie från flera portföljer.
+- Raden `port` i `aktie_docs`: `{list:[{s,q,p,k}], namn:[{id,n}]}`. `k` är portföljens id, den första heter `min`. `vald()` läser vilken portfölj som är öppen ur adressen och är tom i översikten. `ihop()` slår ihop samma aktie från flera portföljer.
 - Raden `varde` skrivs bara av `aktie_spara_varde()` (schemat `aktie-varde`, vardagskvällar när börsen har handlat): `[dag, värde, betalat, {portfölj:[värde, betalat]}]`. Appen läser den och ritar kurvan (`kurva`, `ritaKurva`) från tre sparade kvällar. Uträkningen ska ge samma svar som `calcP()`.
 - Aktien väljs i en egen förslagslista (`#psl`), inte `datalist`: telefonens inbyggda låg kvar när man ångrade sig.
 
