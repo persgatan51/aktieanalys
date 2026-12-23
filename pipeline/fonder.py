@@ -3,11 +3,11 @@
 import json,re,time,sys,collections,urllib.request as u,concurrent.futures as cf
 AV='https://www.avanza.se/_api/fund-guide/';PM='https://www.pensionsmyndigheten.se/service/fondtorg/api/'
 def get(url,b=None):
-    for i in range(4):
+    for i in range(6):
         try:return json.load(u.urlopen(u.Request(url,json.dumps(b).encode() if b else None,{'content-type':'application/json','user-agent':'Mozilla/5.0'}),timeout=25))
         except Exception as e:
-            if i==3 or getattr(e,'code',0)==404:raise
-            time.sleep(2*(i+1))
+            if i==5 or getattr(e,'code',0)==404:raise
+            time.sleep(3*(i+1))
 def alla(f,L,n):
     def en(x):
         try:return f(x)

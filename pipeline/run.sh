@@ -8,6 +8,8 @@ python3 fonder.py > fonder.log 2>&1 && touch fonder.ok &
 python3 fetch.py 2>&1 | tee fetch.log
 python3 fill.py 2>/dev/null
 wait
+# ett avbrott hos källan ska inte ta bort kvällens fonder: ett nytt försök
+[ -f fonder.ok ] || { echo FEL fonder, försöker igen; tail -5 fonder.log; python3 fonder.py > fonder.log 2>&1 && touch fonder.ok; }
 python3 build.py > build.log 2>&1 || { echo FEL build; tail -5 build.log; exit 1; }
 python3 hbuild.py > hbuild.log 2>&1 || { echo FEL hbuild; tail -5 hbuild.log; }
 python3 ibuild.py > ibuild.log 2>&1 || { echo FEL ibuild; tail -5 ibuild.log; }
