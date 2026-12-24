@@ -27,6 +27,7 @@ try {
   // läser minst två dagar bakåt från den senast sparade nyheten, så att inget faller mellan
   const g = forsta ? '0' : new Date(Date.parse(grans) - 2 * 864e5).toISOString().slice(0, 10);
   await Promise.all(MARKNADER.map(async (m) => { for (let s = 0; s < tak; s += 200) { const l = await sida(m, s, 200); items.push(...l); if (l.length < 200 || l.at(-1).published < g) break; } }));
+  fs.writeFileSync(new URL('nya.json', D), JSON.stringify(items.map((i) => ({ company: i.company, published: i.published, headline: i.headline, messageUrl: i.messageUrl, cnsCategory: i.cnsCategory, language: i.language }))));
   items.forEach((i) => bolag.add(i.company));
   const namn = koppla(bolag), ny = {}; for (const i of items) { const n = nyhet(i); if (n) for (const s of namn[i.company] || []) (ny[s] ??= []).push(n); }
   const ut = {}; for (const o of S) { const l = rensa([...(ny[o.s] || []), ...(gammal[o.s] || [])]); let a = 0, b = 0; const v = l.filter((x) => (x[5] ? ++b <= RUT : ++a <= VIKT)); if (v.length) ut[o.s] = v; }

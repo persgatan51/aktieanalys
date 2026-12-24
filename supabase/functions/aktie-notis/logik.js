@@ -1,5 +1,5 @@
 // Vad som blir en notis. Ren logik utan nät och databas. Reglerna för algoritmer ska ge samma svar som app.js (pass, inPool, run, judge, calcH, calcI).
-export const STD = { rorelse: true, mal: true, algoritm: true, rad: true, vecka: false, pct: 5 };
+export const STD = { rorelse: true, mal: true, algoritm: true, rad: true, rapport: true, vecka: false, pct: 5 };
 export const inst = x => { const o = { ...STD }; for (const k in STD) if (typeof x?.[k] === typeof STD[k]) o[k] = x[k]; if (!(o.pct >= 1 && o.pct <= 50)) o.pct = 5; return o; };
 const F = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 export const lokal = ms => { const p = Object.fromEntries(F.formatToParts(new Date(ms)).map(x => [x.type, x.value])); return { dag: `${p.year}-${p.month}-${p.day}`, vd: p.weekday, min: +p.hour * 60 + +p.minute }; };
@@ -82,6 +82,21 @@ export function rad(HU, by, syms, hus, minne, stamp) {
     }
   }
   return { ut, rad: nytt };
+}
+
+/* Kvällen: rapporter. k = raden kalender: [nästa rapport, 1 om bokslut, 1 om bekräftad, förra rapporten, typisk rörelse]. ant = egna anteckningar */
+export function rapporter(k, by, syms, ant, now) {
+  const idag = lokal(now).dag, ut = [], d0 = Date.parse(idag + 'T12:00Z'), A = Array.isArray(ant) ? ant : [], dag = d => new Date(d + 'T12:00Z').toLocaleDateString('sv-SE', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+  for (const s of [...new Set([...syms, ...A.map(x => x?.s)])]) {
+    const r = k?.[s], o = by[s]; if (!r || !o) continue; const n = r[0] ? Math.round((Date.parse(r[0] + 'T12:00Z') - d0) / 864e5) : -1;
+    if (n >= 1 && n <= 3 && r[2]) {
+      const t = `${o.n} rapporterar ${n === 1 ? 'i morgon' : 'på ' + dag(r[0])}`;
+      ut.push({ key: `p|${s}|${r[0]}`, s, titel: t, text: r[4] != null ? `Aktien brukar röra sig ungefär ${nf(r[4], 1)} % den dagen, upp eller ner.` : 'Kursen kan röra sig mer än vanligt den dagen.', rad: t + (r[4] != null ? `, brukar röra sig ${nf(r[4], 1)} %` : '') });
+    }
+    const f = r[0] && r[0] <= idag ? r[0] : r[3], a = A.find(x => x?.s === s);
+    if (a && f && f > (a.ok || a.t) && d0 - Date.parse(f + 'T12:00Z') <= 4 * 864e5) ut.push({ key: `e|${s}|${f}`, s, titel: `${o.n} har rapporterat`, text: 'Läs din anteckning. Stämmer det du skrev fortfarande?', rad: `${o.n} har rapporterat, läs din anteckning` });
+  }
+  return ut;
 }
 
 /* Fredag: veckobrev. D = detaljer per aktie med veckokurser, sista punkten är den här veckan. */

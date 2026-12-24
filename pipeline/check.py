@@ -48,5 +48,11 @@ def tf(n,p):
 def td(n,p):return len(n)>=.9*len(p) and sum(1 for x in n.values() if x['h'])>=.9*len(n),f"fonddetaljer {len(n)} (förut {len(p)})"
 opt('fonder.json',tf);opt('ppm.json',tf)
 for x in [*range(8),'p']:opt(f'fond-{x}.json',td)
+def tr(n,p):
+    x,y=[sum(len(z['r']) for z in d.values()) for d in(n,p)];return len(n)>=.9*len(p) and x>=.9*y and set(n)<=set(a) and all(z['v'] is not None and all(abs(q[1])<1000 for q in z['r']) for z in n.values()),f"reaktioner {len(n)} (förut {len(p)}), rapporter {x} (förut {y})"
+def tk(n,p):
+    x,y=[sum(1 for z in d['k'].values() if z[0]) for d in(n,p)];return len(n['k'])>=.9*len(p['k']) and x>=.6*y and len(n['ras'])>=len(p['ras'])-1,f"rapportdagar {x} (förut {y})"
+opt('kalender.json',tk);opt('besked.json',lambda n,p:(len(n)>=.9*len(p) and sum(map(len,n.values()))>=.9*sum(map(len,p.values())),f'besked {sum(map(len,n.values()))} (förut {sum(map(len,p.values()))})'))
+for x in LISTOR:opt(f'reaktion-{x}.json',tr)
 for f in ut:shutil.copy('app/'+f,'ut/'+f)
 print('\nGODKÄNT:',' '.join(sorted(ut)))

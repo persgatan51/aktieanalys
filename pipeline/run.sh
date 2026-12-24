@@ -1,10 +1,11 @@
 #!/bin/bash
 # Hämtar allt på nytt och bygger appens datafiler i ./app. Körs i en egen mapp.
-cd "$(dirname "$0")" && mkdir -p app && rm -f fonder.ok
+cd "$(dirname "$0")" && mkdir -p app && rm -f fonder.ok kal.json nya.json
 python3 -c "import yfinance,curl_cffi" 2>/dev/null || pip install -q yfinance curl_cffi
 node lists.js || { sleep 20; node lists.js; } || exit 1
 python3 pl.py > pl.log 2>&1 & python3 ibf.py > ibf.log 2>&1 &
 python3 fonder.py > fonder.log 2>&1 && touch fonder.ok &
+python3 kalender.py > kal.log 2>&1 &
 python3 fetch.py 2>&1 | tee fetch.log
 python3 fill.py 2>/dev/null
 wait
@@ -18,4 +19,6 @@ python3 ibuild.py > ibuild.log 2>&1 || { echo FEL ibuild; tail -5 ibuild.log; }
 node algoritmer.js || echo FEL algoritmer
 node linjer.js || echo FEL linjer
 node nyheter.mjs || echo FEL nyheter
+[ -f kal.json ] || { echo FEL kalender; tail -5 kal.log; }
+python3 reaktion.py > reaktion.log 2>&1 || { echo FEL reaktion; tail -5 reaktion.log; }
 echo BYGGT

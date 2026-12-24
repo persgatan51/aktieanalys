@@ -10,7 +10,7 @@ const out = (b: unknown, status = 200) => new Response(JSON.stringify(b), { stat
 const must = <T>({ data, error }: { data: T; error: unknown }) => { if (error) throw error; return data; };
 // deno-lint-ignore no-explicit-any
 type Any = any;
-const RESERV = new Set(['watch', 'skola', 'port', 'hus', 'notiser', 'mal', 'senaste', 'varde', 'pension']);
+const RESERV = new Set(['watch', 'skola', 'port', 'hus', 'notiser', 'mal', 'senaste', 'varde', 'pension', 'anteckning']);
 const TILLATNA = /(^|\.)(googleapis\.com|mozilla\.com|windows\.com|push\.apple\.com)$/;
 
 async function vapid() {
@@ -51,11 +51,11 @@ async function kor(now: number) {
         msgs.push(L.slaIhop(items, 'dag-' + now));
       }
       if (kvall) {
-        const [HU, IV, X, meta] = await Promise.all(['houses', 'inv', 'algoritmer', 'meta'].map(las)), hus = L.okHus(D.hus);
+        const [HU, IV, X, meta, kal] = await Promise.all(['houses', 'inv', 'algoritmer', 'meta', 'kalender'].map(las)), hus = L.okHus(D.hus);
         const egna = Object.entries(D).filter(([id]) => !RESERV.has(id)).flatMap(([, d]: Any) => { try { const a = JSON.parse(d.json); return typeof a.id === 'string' && Array.isArray(a.rules) && a.rules.length ? [a] : []; } catch { return []; } });
         const A = X ? L.algoritmer(L.berika(S, HU, IV, hus), [...X, ...egna], syms, hus, minne, now, st) : { ut: [], alg: minne.alg, ver: minne.ver, sen: minne.sen }, R = L.rad(HU, by, syms, hus, minne.rad, st);
         must(await sb.from('aktie_notis_minne').upsert({ user_id: u, data: { kvall: st, alg: A.alg, ver: A.ver, sen: A.sen, rad: R.rad }, updated_at: new Date().toISOString() }));
-        msgs.push(L.slaIhop(await nya([...(ins.algoritm ? A.ut : []), ...(ins.rad ? R.ut : [])]), 'kvall'));
+        msgs.push(L.slaIhop(await nya([...(ins.algoritm ? A.ut : []), ...(ins.rad ? R.ut : []), ...(ins.rapport ? L.rapporter(kal?.k, by, syms, D.anteckning?.list, now) : [])]), 'kvall'));
         if (ins.vecka && sl.vd === 'Fri' && (await nya([{ key: 'v|' + sl.dag }])).length) {
           const DD: Any = {}; for (const m of new Set(syms.map((s) => by[s]?.mk).filter(Boolean))) for (const d of (await las('detail-' + m)) || []) if (syms.includes(d.s)) DD[d.s] = d;
           msgs.push(L.veckobrev(port, watch, by, DD, meta?.fx, stamp));
