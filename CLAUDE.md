@@ -13,7 +13,7 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Hem visar börserna (`vMarkets`, även `#marknader`). Mina innehav visar portföljerna (`vPort`), med flikarna Äger, Bevakar och Pension: summan, varje portfölj, kurvan, alla innehav och nytt om aktierna (`nytt()`: bolagens nyheter och aktiehusens råd två veckor bakåt, rådet ska alltid stå med). Så vill användaren ha det. En portfölj öppnas på `#portfolj~id`. En värdekurva får bara bygga på sparade värden, aldrig räknas ut bakåt.
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
 
-- Aktiesidan (`vStock`) visar det viktigaste. Resten ligger på undersidor, `#aktie-X~nyckeltal`, `~bokslut`, `~om`, `~algoritmer`, `~rad` och `~innehav` (`DEL`, `vDel`). Det ska alltid synas på aktiesidan om någon algoritm passar. `fragor()` ger de fyra svaren under "Så ser bolaget ut": jämförelse med mitten av branschen, egna svar för banker och investmentbolag, och uppgift som saknas ska sägas rent ut.
+- Aktiesidan (`vStock`) visar det viktigaste. Resten ligger på undersidor, `#aktie-X~nyckeltal`, `~bokslut`, `~om`, `~algoritmer`, `~rad`, `~innehav`, `~reaktion`, `~krav` och `~anteckning` (`DEL`, `vDel`). Det ska alltid synas på aktiesidan om någon algoritm passar. `fragor()` ger de fyra svaren under "Så ser bolaget ut": jämförelse med mitten av branschen, egna svar för banker och investmentbolag, och uppgift som saknas ska sägas rent ut.
 
 ## Portföljer
 - Raden `port` i `aktie_docs`: `{list:[{s,q,p,k}], namn:[{id,n}]}`. `k` är portföljens id, den första heter `min`. `vald()` läser vilken portfölj som är öppen ur adressen och är tom i översikten. `ihop()` slår ihop samma aktie från flera portföljer.
@@ -33,6 +33,13 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 
 ## Kortnamn
 Avanza byter ibland kortnamn på en aktie (julafton 2026: Nordea och Tieto, och kvällens hämtning stannade). `pipeline/namn.py` översätter till det id som appen använder. Samma tabell finns som `AL` i `aktie-kurs`. Loggen skriver `BORTA sedan sist` när en aktie försvinner: kontrollera då om den bara har bytt namn, för annars syns den inte i användarens innehav.
+## Reaktioner, rapporter, jämförelse och anteckningar
+- `pipeline/kalender.py` hämtar rapportdagar (Avanzas aktiesidor) och `pipeline/reaktion.py` räknar ut hur aktierna har reagerat, jämfört med OMXSPI och med tio års dagskurser från Yahoo. Raderna: `kalender` (nästa rapport, typisk rörelse och börsrasen), `reaktion-*` (detaljer) och `besked` (det som behövs till nästa kväll, läses inte av appen). Saknas en aktie i `besked` hämtas hela dess historik hos Nasdaq. Det första året styr Avanzas datum, äldre rapporter hittas på kategori och rubrik.
+- Texten ska säga hur mycket aktien brukar röra sig, aldrig åt vilket håll den går nästa gång. Minst sex rapporter krävs. "Typisk" är mitten av de 20 senaste.
+- `krav(o)` räknar ut hur snabbt vinsten måste växa i tio år för en viss avkastning, om P/E då är 15 (`PEN`). Visas inte för investmentbolag eller bolag med förlust.
+- `#jamfor~aktie-A~aktie-B` jämför två aktier (`vJamfor`). Ämnena räknas med `amne()`, så att svaren är desamma som på aktiesidan.
+- Raden `anteckning` i `aktie_docs`: `{list:[{s,k,v,t,ok}]}`. Har en rapport kommit efter `ok` eller `t` visas anteckningen igen (`attLasa`).
+- Notisen `rapport` kommer på kvällen, högst tre dagar före en bekräftad rapport, och när en anteckning bör läsas igen.
 
 ## Nyheter
 - Bolagens egna besked från Nasdaqs öppna flöde (`api.news.eu.nasdaq.com`). Bara rubrik, datum och länk sparas. Nasdaqs villkorssida gick inte att läsa när det byggdes: håll hämtningen liten och visa inte flödet öppet utan inloggning.
@@ -42,8 +49,8 @@ Avanza byter ibland kortnamn på en aktie (julafton 2026: Nordea och Tieto, och 
 ## Supabase
 - Projektet delas med flera andra appar. Rör bara tabeller som börjar med `aktie_` och funktionerna `aktie-ingest` och `aktie-kurs`, schemat `aktie-kurser` och nyckeln `aktie_cron` i valvet.
 - `aktie_access`: konton som får använda appen (läggs till med service role). Inloggningen delas med PT-kingen, därför räcker det inte att vara inloggad.
-- `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola`, `pension` och en rad per egen algoritm.
-- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`, `algoritmer`, `linjer`, `nyheter`, `nyheter-nu`, `fonder`, `ppm`, `fond-*`). `linjer` är de små kurslinjerna i listorna, från `pipeline/linjer.js`. En ny fil måste läggas till i `NAMES` i `aktie-ingest` innan den skickas.
+- `aktie_docs`: det egna, en rad per dokument: `port`, `watch`, `hus`, `skola`, `pension`, `anteckning` och en rad per egen algoritm.
+- `aktie_data`: siffrorna, en rad per fil (`stocks`, `markets`, `meta`, `houses`, `inv`, `detail-*`, `algoritmer`, `linjer`, `nyheter`, `nyheter-nu`, `fonder`, `ppm`, `fond-*`, `kalender`, `besked`, `reaktion-*`). `linjer` är de små kurslinjerna i listorna, från `pipeline/linjer.js`. En ny fil måste läggas till i `NAMES` i `aktie-ingest` innan den skickas.
 
 ## Listor
 - Appen har bara Large, Mid och Small Cap samt First North. NGM och Spotlight togs bort på användarens begäran.
@@ -55,7 +62,7 @@ Avanza byter ibland kortnamn på en aktie (julafton 2026: Nordea och Tieto, och 
 
 ## Notiser
 - `aktie-notis` skickar web push. Schemat `aktie-notiser` (pg_cron) kör tre minuter efter varje kurshämtning och på kvällen. Inget skickas mellan 22 och 8.
-- `logik.js` bestämmer vad som blir en notis: stor rörelse, målkurs (dagtid), algoritmträff, nytt råd (kväll) och veckobrev (fredag, av från början). Ändras hur `app.js` räknar algoritmer måste `logik.js` ändras likadant.
+- `logik.js` bestämmer vad som blir en notis: stor rörelse, målkurs (dagtid), algoritmträff, nytt råd (kväll), rapport på gång (kväll) och veckobrev (fredag, av från början). Ändras hur `app.js` räknar algoritmer måste `logik.js` ändras likadant.
 - Experternas regler hämtas från raden `algoritmer`, som `pipeline/algoritmer.js` skriver från `rules.js`.
 - Tabeller: `aktie_push` (telefoner), `aktie_notis_minne` (förra kvällens läge), `aktie_notis_logg` (samma notis skickas aldrig två gånger). I `aktie_docs`: `notiser` (val), `mal` (målkurser), `senaste` (skrivs av funktionen).
 - Nyckelparet ligger i valvet som `aktie_vapid`. Byts det måste alla slå på notiser igen.
