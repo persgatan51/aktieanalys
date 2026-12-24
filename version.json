@@ -1,10 +1,11 @@
 {
-  "v": 13,
-  "date": "2026-12-23",
+  "v": 14,
+  "date": "2026-12-24",
   "notes": [
-    "Hitta fonder och se om de är bra och vad de kostar",
-    "Lägg fonder i portföljerna bredvid aktierna",
-    "Ny flik för premiepensionen",
-    "Tre nya lektioner om fonder, avgifter och pension"
+    "Se hur en aktie brukar reagera på rapporter och börsras",
+    "Nästa rapport på aktiesidan, i Mina innehav och som notis",
+    "Jämför två aktier sida vid sida",
+    "Skriv egna anteckningar om aktierna",
+    "Se vad marknaden räknar med i kursen"
   ]
 }

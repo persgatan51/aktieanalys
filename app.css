@@ -110,3 +110,8 @@ footer #tid{margin:0 0 6px}footer details{border:0;padding:4px 0}
 /* fonder och pension */
 .frad .nm b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}.frad .hg .kl{font-size:14px}.sym.nr{background:var(--soft);color:var(--ink)}:is(#fkt,#pel) button{border-radius:99px}#ffr h2 .kl{margin-left:6px;font-size:15px}#ffr summary b{font-size:17px}
 .saf td,.saf th{white-space:normal;padding:10px 0 10px 10px;font-size:16px}.saf th{border-bottom:1px solid var(--line);font-size:14px}.saf td:first-child{padding-left:0;max-width:none}.saf tbody tr{cursor:auto}.saf tbody tr:hover{background:none}
+/* reaktioner, jämförelse och anteckning */
+#kurs #rpd{margin-top:6px}.klick>b{display:block;font-weight:600;font-size:17px}.rea .crit{margin:12px 0 0}
+.sdr{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.sdr :is(b,small){display:block}.sdr b{font-weight:600;line-height:1.35;overflow-wrap:anywhere}.sdr small{color:var(--mut)}.sd{flex:none;width:76px;font-weight:700;white-space:nowrap}
+#ant textarea{width:100%;display:block;resize:vertical;line-height:1.4}.ntx{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}.akt .panel>.ntx{margin-bottom:10px}#del #ant h2{display:none}
+.jfv{margin-top:8px}.jfv input{width:100%}.jft{margin-top:16px;table-layout:fixed}.jft th{overflow-wrap:anywhere;vertical-align:bottom}.jft td{overflow-wrap:anywhere;font-size:15px}.jft td:first-child{width:auto}.jft th:not(:first-child),.jft td:not(:first-child){width:29%}.jft .grp th{text-align:left;padding:18px 0 4px;font-size:15px;width:auto}
