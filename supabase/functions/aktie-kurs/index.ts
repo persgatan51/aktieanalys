@@ -25,8 +25,8 @@ async function yahoo(s: string): Promise<Kurs | null> {
 /* Alla kurser. Sparas i raden 'kurser' i aktie_data: { at, max, q: { aktie: [kurs, dagens ändring i procent, tid, valuta om inte SEK] } } */
 // Schemat går varje kvart. 14 minuter gör att nästa körning inte hoppas över när förra blev klar några sekunder senare.
 const KVART = 14 * 60e3, DYGN = 86400e3, OPPNAR = 9 * 60 + 2, STANGER = 17 * 60 + 45;
-// samma namn som AL i pipeline/build.py
-const AL: Record<string, string> = { 'ABBNz.ST': 'ABB.ST', 'AZNl.ST': 'AZN.ST', 'ERIBR.ST': 'ERIC-B.ST', 'SAMPO-DKK.ST': 'SAMPO-SEK.ST', 'SSABAH.ST': 'SSAB-A.ST', 'SSABBH.ST': 'SSAB-B.ST', 'TIETO.ST': 'TIETOS.ST', 'BOOZT-DKK.ST': 'BOOZT.ST' };
+// samma namn som AL i pipeline/namn.py
+const AL: Record<string, string> = { 'ABBNz.ST': 'ABB.ST', 'AZNl.ST': 'AZN.ST', 'ERIBR.ST': 'ERIC-B.ST', 'SAMPO-DKK.ST': 'SAMPO-SEK.ST', 'SSABAH.ST': 'SSAB-A.ST', 'SSABBH.ST': 'SSAB-B.ST', 'TIETO.ST': 'TIETOS.ST', 'BOOZT-DKK.ST': 'BOOZT.ST', 'NDA-DK.ST': 'NDA-SE.ST' };
 type Alla = { at?: number; max?: number; q?: Record<string, [number, number | null, number, string?]> };
 
 export function behovs(now: number, kurser: Alla, kvall: number): boolean {

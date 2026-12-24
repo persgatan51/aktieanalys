@@ -9,9 +9,8 @@ V2T=[c+"_"+p for c in V2.values() for p in("12M","TTM")]
 TT="TotalRevenue OperatingIncome EBIT NetIncomeCommonStockholders DilutedEPS FreeCashFlow OperatingCashFlow".split()
 QT=['StockholdersEquity','TotalDebt','CashCashEquivalentsAndShortTermInvestments','CurrentAssets','CurrentLiabilities']
 U='https://query2.finance.yahoo.com/';F=U+'ws/fundamentals-timeseries/v1/finance/timeseries/'
-sy=lambda t:t.strip().replace(' ','-').replace('.','-')+'.ST'
-AL={'ABBNz.ST':'ABB.ST','AZNl.ST':'AZN.ST','ERIBR.ST':'ERIC-B.ST','SAMPO-DKK.ST':'SAMPO-SEK.ST','SSABAH.ST':'SSAB-A.ST','SSABBH.ST':'SSAB-B.ST','TIETO.ST':'TIETOS.ST','BOOZT-DKK.ST':'BOOZT.ST'}
-L=[(AL.get(sy(r['t']),sy(r['t'])),r['n']) for r in json.load(open('lists.json'))]
+from namn import sym,listor
+L=[(sym(r['t']),r['n']) for r in listor()]
 L=[x for x in L if '-PREF' not in x[0] and not os.path.exists(f'raw/{x[0]}.json')]
 def v2(s):
     r=D.get(F+s,params=dict(symbol=s,type=','.join(V2T),period1=1483142400,period2=T0)).json();inv={v:k for k,v in V2.items()};o={}

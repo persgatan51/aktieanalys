@@ -1,10 +1,8 @@
 import json,glob,os,re,time,math,collections,datetime as dt
 fx=json.load(open('fx.json')) if os.path.exists('fx.json') else {}
 fx['SEK']=1.0
-sy=lambda t:t.strip().replace(' ','-').replace('.','-')+'.ST'
-LS={sy(r['t']):r['l'] for r in json.load(open('lists.json'))}
-AL={'ABB.ST':'ABBNz.ST','AZN.ST':'AZNl.ST','ERIC-B.ST':'ERIBR.ST','SAMPO-SEK.ST':'SAMPO-DKK.ST','SSAB-A.ST':'SSABAH.ST','SSAB-B.ST':'SSABBH.ST','TIETOS.ST':'TIETO.ST','BOOZT.ST':'BOOZT-DKK.ST'}
-for a,b in AL.items(): LS[a]=LS[b]
+from namn import sym,listor
+LS={sym(r['t']):r['l'] for r in listor()}
 now=time.time()
 INV=set("INVE-B INVE-A INDU-A INDU-C LATO-B LUND-B KINV-B KINV-A SVOL-B SVOL-A ORES CRED-A BURE TRAC-B SPLTN VNV RATO-B RATO-A LINC FLAT-B NAXS HAV-B HAVS-B AJA-B VEFAB IDUN-B FLERIE COLLAX".split())
 def n(x): return x if isinstance(x,(int,float)) and math.isfinite(x) else None

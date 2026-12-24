@@ -12,6 +12,7 @@ def need(ok,t):
     print('ok ' if ok else 'FEL',t)
     if not ok:bad.append(t)
 def cnt(L,k):return sum(o.get(k) is not None and o.get(k)!='' for o in L)
+bo=[o for o in P if o['s'] not in a];print('BORTA sedan sist:',', '.join(f"{o['n']} ({o['s']}, {o['mk']})" for o in bo) or 'ingen') # har Avanza bytt kortnamn? Se namn.py
 need(len(S)>=.95*len(P),f'antal aktier {len(S)} (förut {len(P)})')
 for m in LISTOR:
     x,y=[sum(o['mk']==m for o in L) for L in(S,P)];need(x>=.9*y,f'lista {m}: {x} (förut {y})')

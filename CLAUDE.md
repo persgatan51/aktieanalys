@@ -31,6 +31,9 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Lektioner med `fond:1` gäller fonder: de prövas i `skolfond()` och visas inte på aktiesidan.
 - `amne(id,o)` prövar en aktie mot en lektions tumregler. `skolkort` visar alla ämnen på aktiesidan, `skolmot` visar portföljerna eller de bevakade i lektionen, `pfamne` det som gäller hela portföljen. Gränserna ska vara de som lektionen lär ut. Priset tas från `fragor()`, så att sidan aldrig säger emot sig själv.
 
+## Kortnamn
+Avanza byter ibland kortnamn på en aktie (julafton 2026: Nordea och Tieto, och kvällens hämtning stannade). `pipeline/namn.py` översätter till det id som appen använder. Samma tabell finns som `AL` i `aktie-kurs`. Loggen skriver `BORTA sedan sist` när en aktie försvinner: kontrollera då om den bara har bytt namn, för annars syns den inte i användarens innehav.
+
 ## Nyheter
 - Bolagens egna besked från Nasdaqs öppna flöde (`api.news.eu.nasdaq.com`). Bara rubrik, datum och länk sparas. Nasdaqs villkorssida gick inte att läsa när det byggdes: håll hämtningen liten och visa inte flödet öppet utan inloggning.
 - Kvällen: `pipeline/nyheter.mjs` lägger de senaste i `detail-*` (`nw`) och kopplingen bolagsnamn till aktie i `nyheter`. Namn som inte går att koppla läggs i `HAND`.

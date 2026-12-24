@@ -18,11 +18,10 @@ def tal(x):
     x=re.sub(r'\s','',str(x or '')).replace(',','.').replace('−','-').replace('%','')
     try:return float(x)
     except ValueError:return None
-sy=lambda t:t.strip().replace(' ','-').replace('.','-')+'.ST'
-AL={'ABBNz.ST':'ABB.ST','AZNl.ST':'AZN.ST','ERIBR.ST':'ERIC-B.ST','SAMPO-DKK.ST':'SAMPO-SEK.ST','SSABAH.ST':'SSAB-A.ST','SSABBH.ST':'SSAB-B.ST','TIETO.ST':'TIETOS.ST','BOOZT-DKK.ST':'BOOZT.ST'} # samma som i build.py
-OB={r['id']:AL.get(sy(r['t']),sy(r['t'])) for r in json.load(open('lists.json')) if r.get('id')}
+from namn import sym,listor
+OB={r['id']:sym(r['t']) for r in listor() if r.get('id')}
 # Avanza har egna rader för dubbelnoterade bolag. Då kopplas de på namnet
-NB={r['n']:AL.get(sy(r['t']),sy(r['t'])) for r in json.load(open('lists.json'))}
+NB={r['n']:sym(r['t']) for r in listor()}
 K=['id','n','kat','jf','typ','fee','risk','y1','y5','sd','ix','ag','nav','cur','nd','d1','ppm','mb','upp','stopp']
 TYP={'EQUITY_FUND':'Aktiefond','INTEREST_FUND':'Räntefond','MIXED_FUND':'Blandfond'}
 rena=lambda k:{'Branchfond, Industri':'Industri','Branschfond, Private Equity Notert':'Riskkapital','Storbritannien, Flexibel storlex':'Storbritannien'}.get(k) or re.sub(r'^(Branschfond|Tematisk), ','',re.sub(r'^Ränte - ','Räntor: ',re.sub(r'^Blandfond - ','Blandat: ',k)))
