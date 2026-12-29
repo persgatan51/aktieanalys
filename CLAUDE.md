@@ -23,6 +23,7 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 ## Fonder och pension
 - `pipeline/fonder.py` hämtar Avanzas öppna fondlista och Pensionsmyndighetens fondtorg (öppna adresser, inga nycklar) samtidigt som aktierna. Raderna `fonder` och `ppm` är listor med kolumnnamn i `k`, `fond-0`..`fond-7` (id modulo 8) och `fond-p` är innehav och beskrivning. `aktie_spara_varde()` läser kolumn 0, 12 och 13 i `fonder`: ändra inte ordningen.
 - En fond ligger i `port` och `watch` precis som en aktie, med `s` = `f:<id>`, `q` = andelar och `p` = betalat per andel. Användaren skriver värde och insatt belopp i kronor. PPM-fonder har id `p<nummer>`, ligger i raden `pension` (`{list, namn}`, en del per person) och räknas aldrig in i det totala värdet. Så vill användaren ha det.
+- SKAGENs kurser är i svenska kronor fast källorna säger NOK. `valuta()` i `fonder.py` rättar det.
 - `jf` är gruppen fonden jämförs med. `fondfragor()` ger fyra svar (avgift, utveckling, risk, spridning), `betyg()` väger ihop dem, `basta()` är listan. Fonder prövas aldrig mot aktiernas algoritmer.
 - AP7 Såfa till och med 55 år följer AP7 Aktiefond. Från 56 år (`p100010g`) finns ingen dagskurs, så värdet står still tills det skrivs om.
 - Fondernas kurs är en dag gammal. Därför gäller dagens ändring bara aktierna.

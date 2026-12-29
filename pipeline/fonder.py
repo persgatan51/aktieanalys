@@ -26,6 +26,8 @@ K=['id','n','kat','jf','typ','fee','risk','y1','y5','sd','ix','ag','nav','cur','
 TYP={'EQUITY_FUND':'Aktiefond','INTEREST_FUND':'Räntefond','MIXED_FUND':'Blandfond'}
 rena=lambda k:{'Branchfond, Industri':'Industri','Branschfond, Private Equity Notert':'Riskkapital','Storbritannien, Flexibel storlex':'Storbritannien'}.get(k) or re.sub(r'^(Branschfond|Tematisk), ','',re.sub(r'^Ränte - ','Räntor: ',re.sub(r'^Blandfond - ','Blandat: ',k)))
 versal=lambda t:t[:1].upper()+t[1:]
+# SKAGENs kurser är i svenska kronor, men både Avanza och Pensionsmyndigheten kallar dem norska (kontrollerat mot skagenfonder.se 29 december 2026)
+valuta=lambda n,c:'SEK' if c=='NOK' and n.strip().upper().startswith('SKAGEN ') else c
 def topp(L,n):return [[x['name'],rd(x['y'],1)] for x in L[:n] if x.get('y') and x['y']>=.5]
 def avanza():
     F=dict(startIndex=0,indexFund=False,lowCo2=False,sortField='numberOfOwners',sortDirection='DESCENDING',name='',**{k+'Filter':[] for k in 'region country alignment industry fundType interestType recommendedHoldingPeriod company productInvolvements rating sustainabilityRating environmentalRating socialRating governanceRating'.split()})
@@ -46,7 +48,7 @@ def avanza():
         jf=kat
         if typ=='Aktiefond' and se>70 and re.match('Bransch|Branch|Tematisk',f['category']) and antal[f['category']]<20:jf='Sverige'
         elif antal[f['category']]<8:jf='alla:'+typ
-        R.append([f['orderbookId'],f['name'].strip(),kat,jf,typ,rd(f['totalFee']),f['risk'],rd(f['developmentOneYear'],1),rd(f['developmentFiveYears'],1),rd(f['standardDeviation'],1),1 if f['indexFund'] else 0,f['nrOfOwners'],g['nav'],g['currency'],g['navDate'][:10],rd(g.get('developmentOneDay')),g.get('ppmCode') or '',f['minimumBuy'] or 0,0,0])
+        R.append([f['orderbookId'],f['name'].strip(),kat,jf,typ,rd(f['totalFee']),f['risk'],rd(f['developmentOneYear'],1),rd(f['developmentFiveYears'],1),rd(f['standardDeviation'],1),1 if f['indexFund'] else 0,f['nrOfOwners'],g['nav'],valuta(f['name'],g['currency']),g['navDate'][:10],rd(g.get('developmentOneDay')),g.get('ppmCode') or '',f['minimumBuy'] or 0,0,0])
         # [namn, aktie i appen, andel, 1 om innehavet är en fond]
         h=[[x['name'],OB.get(x.get('orderbookId') or '') or (NB.get(x['name'],'') if x['type']=='HOLDING_TYPE_EQUITY' else ''),rd(x['y'],2)]+([1] if x['type']=='HOLDING_TYPE_FUND' else []) for x in g.get('holdingChartData') or [] if x.get('y') and x['y']>=.1][:25]
         D[int(f['orderbookId'])%8][f['orderbookId']]={'h':h,'l':topp(la,4),'b':topp(g.get('sectorChartData') or [],4),'t':(g.get('description') or '').strip()[:400],'pd':(g.get('portfolioDate') or '')[:10],'hp':g.get('recommendedHoldingPeriod') or ''}
@@ -59,7 +61,7 @@ def ppm(avd):
         g=g or {};i='p'+f['fondId'];kat=f['fondKategoriNamn'];r5=tal(g.get('avkSnitt5arMedRabatt'));r5=tal(f['avkSnitt5ar']) if r5 is None else r5
         typ=f['fondTypNamn'].replace('fonder','fond') if f.get('fondTypNamn') else 'Fond';nav=tal(g.get('kopkurs'));vk=tal(g.get('valutaKurs'));m=re.search(r'\((\w{3})\)',g.get('valutaNamn') or '')
         if m and vk and m[1]!='SEK':FX.setdefault(m[1],[]).append(vk)
-        R.append([i,f['fondNamn'].strip(),kat,kat if antal[kat]>=8 else 'alla:'+typ,typ,tal(f['forvaltningsArvode']),RI.get(f['riskLevel']),tal(f['avk12man']),None if r5 is None else rd(((1+r5/100)**5-1)*100,1),tal(g.get('risk36man')),1 if g.get('aktivtForvaltad') is False else 0,0,nav,m[1] if m else 'SEK',g.get('kursUppdaterad') or '',None,f['fondId'],0,1 if f['upphandlad'] else 0,1 if f['showStoppedForBuyLink'] else 0])
+        R.append([i,f['fondNamn'].strip(),kat,kat if antal[kat]>=8 else 'alla:'+typ,typ,tal(f['forvaltningsArvode']),RI.get(f['riskLevel']),tal(f['avk12man']),None if r5 is None else rd(((1+r5/100)**5-1)*100,1),tal(g.get('risk36man')),1 if g.get('aktivtForvaltad') is False else 0,0,nav,valuta(f['fondNamn'],m[1] if m else 'SEK'),g.get('kursUppdaterad') or '',None,f['fondId'],0,1 if f['upphandlad'] else 0,1 if f['showStoppedForBuyLink'] else 0])
         a=avd.get(f['fondId'])
         D[i]=a or {'h':[[x['vardepappersNamn'],'',tal(x['andel'])] for x in g.get('innehav') or [] if tal(x['andel'])],'l':[],'b':[[x['namn'],tal(x['andel'])] for x in (g.get('indelning') or [])[:4] if tal(x['andel'])],'t':(g.get('placeringsInriktning') or '').strip()[:400],'pd':g.get('rapportDatum') or '','hp':''}
     # AP7 Såfa är bara AP7 Aktiefond till och med 55 år. Därefter blandas räntor in, och då finns ingen egen kurs att följa
