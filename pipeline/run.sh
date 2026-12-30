@@ -12,6 +12,8 @@ wait
 # ett avbrott hos källan ska inte ta bort kvällens fonder: ett nytt försök
 [ -f fonder.ok ] || { echo FEL fonder, försöker igen; tail -5 fonder.log; python3 fonder.py > fonder.log 2>&1 && touch fonder.ok; }
 python3 build.py > build.log 2>&1 || { echo FEL build; tail -5 build.log; exit 1; }
+# räntan och inflationen läggs i meta.json. Misslyckas det behålls gårdagens
+python3 makro.py > makro.log 2>&1 || { echo FEL makro; tail -5 makro.log; }
 python3 hbuild.py > hbuild.log 2>&1 || { echo FEL hbuild; tail -5 hbuild.log; }
 python3 ibuild.py > ibuild.log 2>&1 || { echo FEL ibuild; tail -5 ibuild.log; }
 # fonderna hämtas samtidigt som aktierna. Ny tid på filerna, så att check.py ser att de är från samma körning

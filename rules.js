@@ -58,6 +58,8 @@ const CON=[
 ['Tillväxt','Omsättning och vinst växer minst 10 % per år',[r('rg',G,10),r('eg',G,10)]],
 ['Kvalitet','Hög räntabilitet och marginal, vinst varje år',[r('roeA',G,15),r('omA',G,12),r('pp',G,100)]],
 ['Låg skuld','Nettoskuld högst ett års rörelsevinst',[r('nde',L,1)]],
+['Tål räntehöjningar','Låg skuld, lugnare kurs än börsen och vinst varje år',[r('nde',L,1),r('beta',L,.9),r('pp',G,100)]],
+['Vallgrav','Hög bruttomarginal, stabil rörelsemarginal och hög avkastning på kapitalet, alltså prissättningsmakt',[r('gm',G,40),r('omA',G,15),r('roic',G,15),r('pp',G,100)]],
 ['Stark trend','Över 200 dagars snitt och nära årshögsta',[r('m200',G,0),r('hi',G,-10),r('y1',G,15)]],
 ['Fallen aktie','Minst 40 % under årshögsta men fortfarande lönsam',[r('hi',L,-40),r('pe',G,0)]],
 ['Återköp','Antalet aktier minskar',[r('sc',L,-1)]],

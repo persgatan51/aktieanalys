@@ -42,6 +42,12 @@ Avanza byter ibland kortnamn på en aktie (julafton 2026: Nordea och Tieto, och 
 - Raden `anteckning` i `aktie_docs`: `{list:[{s,k,v,t,ok}]}`. Har en rapport kommit efter `ok` eller `t` visas anteckningen igen (`attLasa`).
 - Notisen `rapport` kommer på kvällen, högst tre dagar före en bekräftad rapport, och när en anteckning bör läsas igen.
 
+## Vädret (makro och mikro)
+- `#vadret` (`vWeather`) visar styrräntan, KPI och KPIF sedan 1980 och hur branscherna gick när räntan steg och sjönk. Länkas från Hem och Upptäck, inte som egen flik längst ner.
+- `makro.json` följer med appen: serierna som reserv, `per` (två avslutade ränteperioder) och `sec` (`[antal bolag, mitten i %]` per bransch). `sec` räknas inte om. `pipeline/makro.py` hämtar varje kväll serierna och senaste ränteändringen från Riksbanken och SCB och lägger dem i `meta` under `makro`, så att ingen ny rad behövs i `aktie_data`. `getMac()` lägger ihop dem och tar de nyaste.
+- Rutan Skogen och trädet: `skogen()` räknar ut allt, `vMm` visar det kort på aktiesidan och `vSkogen` hela rutan på `#aktie-X~skogen`. Kursen i ränteperioderna kommer från `detail-*`, som bara har fem år: från maj 2027 saknas starten på den första perioden, och då visas "Kurshistorik saknas".
+- Filtren Tål räntehöjningar och Vallgrav ligger i `CON`. Ämnet `makro` i `amne()` har samma gränser som lektionen Skogen och träden.
+
 ## Nyheter
 - Bolagens egna besked från Nasdaqs öppna flöde (`api.news.eu.nasdaq.com`). Bara rubrik, datum och länk sparas. Nasdaqs villkorssida gick inte att läsa när det byggdes: håll hämtningen liten och visa inte flödet öppet utan inloggning.
 - Kvällen: `pipeline/nyheter.mjs` lägger de senaste i `detail-*` (`nw`) och kopplingen bolagsnamn till aktie i `nyheter`. Namn som inte går att koppla läggs i `HAND`.
