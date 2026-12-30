@@ -8,7 +8,7 @@ Privat webbapp (PWA) för svenska aktier. Användaren är nybörjare på aktier 
 - Version: `APP_VERSION` i `cloud.js`, `v` i `version.json` och `CACHE` i `sw.js` har samma nummer och höjs vid varje ändring av appen. Skriv vad som är nytt i `notes`. Jobbet "Versionskoll" kontrollerar det.
 - Nya filer ska in i `SHELL` i `sw.js`.
 - Utseende: `localStorage.tema` (`light`/`dark`, saknas = som telefonen) sätter `data-theme`. Använd bara färgvariablerna i `app.css`. Typsnittet Figtree ligger i `fonts/`.
-- Navigering: fyra flikar längst ner (Hem, Mina innehav, Upptäck, Skola), övriga sidor har en tillbakaknapp. `FLIK` och `TOPP` i `app.js` styr det. Skärmbredd under 700 px (`MOB`) ger listor (`rad()`), bredare ger tabeller.
+- Navigering: fem flikar längst ner (Hem, Mina innehav, Vädret, Upptäck, Skola), övriga sidor har en tillbakaknapp. `FLIK` och `TOPP` i `app.js` styr det. Skärmbredd under 700 px (`MOB`) ger listor (`rad()`), bredare ger tabeller.
 - Omdesignen byggs i tre steg enligt godkända skisser: 1 meny, stil och listor (version 7), 2 aktiesidan (version 8), 3 Hem och Mina aktier (version 9).
 - Hem visar börserna (`vMarkets`, även `#marknader`). Mina innehav visar portföljerna (`vPort`), med flikarna Äger, Bevakar och Pension: summan, varje portfölj, kurvan, alla innehav och nytt om aktierna (`nytt()`: bolagens nyheter och aktiehusens råd två veckor bakåt, rådet ska alltid stå med). Så vill användaren ha det. En portfölj öppnas på `#portfolj~id`. En värdekurva får bara bygga på sparade värden, aldrig räknas ut bakåt.
 - `app.js` talar med lagringen genom `window.aktieLoad(fil)` och `window.claude.use('db'|'user')`, som `cloud.js` tillhandahåller.
@@ -43,7 +43,7 @@ Avanza byter ibland kortnamn på en aktie (julafton 2026: Nordea och Tieto, och 
 - Notisen `rapport` kommer på kvällen, högst tre dagar före en bekräftad rapport, och när en anteckning bör läsas igen.
 
 ## Vädret (makro och mikro)
-- `#vadret` (`vWeather`) visar styrräntan, KPI och KPIF sedan 1980 och hur branscherna gick när räntan steg och sjönk. Länkas från Hem och Upptäck, inte som egen flik längst ner.
+- `#vadret` (`vWeather`) visar styrräntan, KPI och KPIF sedan 1980 och hur branscherna gick när räntan steg och sjönk. Egen flik längst ner: så vill användaren ha det.
 - `makro.json` följer med appen: serierna som reserv, `per` (två avslutade ränteperioder) och `sec` (`[antal bolag, mitten i %]` per bransch). `sec` räknas inte om. `pipeline/makro.py` hämtar varje kväll serierna och senaste ränteändringen från Riksbanken och SCB och lägger dem i `meta` under `makro`, så att ingen ny rad behövs i `aktie_data`. `getMac()` lägger ihop dem och tar de nyaste.
 - Rutan Skogen och trädet: `skogen()` räknar ut allt, `vMm` visar det kort på aktiesidan och `vSkogen` hela rutan på `#aktie-X~skogen`. Kursen i ränteperioderna kommer från `detail-*`, som bara har fem år: från maj 2027 saknas starten på den första perioden, och då visas "Kurshistorik saknas".
 - Filtren Tål räntehöjningar och Vallgrav ligger i `CON`. Ämnet `makro` i `amne()` har samma gränser som lektionen Skogen och träden.

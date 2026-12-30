@@ -116,7 +116,7 @@ footer #tid{margin:0 0 6px}footer details{border:0;padding:4px 0}
 #ant textarea{width:100%;display:block;resize:vertical;line-height:1.4}.ntx{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}.akt .panel>.ntx{margin-bottom:10px}#del #ant h2{display:none}
 .jfv{margin-top:8px}.jfv input{width:100%}.jft{margin-top:16px;table-layout:fixed}.jft th{overflow-wrap:anywhere;vertical-align:bottom}.jft td{overflow-wrap:anywhere;font-size:15px}.jft td:first-child{width:auto}.jft th:not(:first-child),.jft td:not(:first-child){width:29%}.jft .grp th{text-align:left;padding:18px 0 4px;font-size:15px;width:auto}
 /* vädret, skogen och trädet */
-.amb{color:var(--amb)}#mx{touch-action:pan-y}#vhem{margin-bottom:8px}#mrg button{border-radius:99px;padding-inline:14px}
+.amb{color:var(--amb)}#mx{touch-action:pan-y}@media(max-width:400px){nav{padding-inline:2px}nav a{font-size:12px;white-space:nowrap}}#mrg button{border-radius:99px;padding-inline:14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.tl{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:var(--soft)}.tl span,.tl small{font-size:14px;color:var(--mut)}.tl b{font-size:18px;line-height:1.25}.tl.g b{color:var(--up)}.tl.y b{color:var(--amb)}.tl.r b{color:var(--dn)}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 8px;font-size:14px}.lgd i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}.lgd i.ds{background:repeating-linear-gradient(90deg,var(--mut) 0 4px,transparent 4px 7px)}
 .lgd i.mal{background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 6px)}
